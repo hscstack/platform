@@ -464,11 +464,46 @@ const submitAnswer = () => {
 
 const timeAgo = formatTimeAgo;
 
+function isSameDomainUrl(urlString: string): string | null {
+    if (urlString.startsWith('/')) {
+        return urlString;
+    }
+
+    try {
+        const parsed = new URL(urlString);
+        const parsedHost = parsed.hostname.toLowerCase();
+        const exactHosts = new Set<string>();
+
+        if (typeof window !== 'undefined' && window.location.hostname) {
+            exactHosts.add(window.location.hostname.toLowerCase());
+        }
+
+        const envAppUrl = import.meta.env.VITE_APP_URL;
+
+        if (envAppUrl) {
+            try {
+                exactHosts.add(new URL(envAppUrl).hostname.toLowerCase());
+            } catch {
+                // ignore
+            }
+        }
+
+        if (exactHosts.has(parsedHost)) {
+            return `${parsed.pathname}${parsed.search}${parsed.hash}` || '/';
+        }
+
+        return null;
+    } catch {
+        return null;
+    }
+}
+
 function parseMentions(content: string): Array<{
     type: 'text' | 'mention' | 'url';
     text: string;
     username?: string;
     url?: string;
+    isSameDomain?: boolean;
 }> {
     if (!content) {
         return [];
@@ -480,6 +515,7 @@ function parseMentions(content: string): Array<{
         text: string;
         username?: string;
         url?: string;
+        isSameDomain?: boolean;
     }> = [];
     let lastIndex = 0;
     let match: RegExpExecArray | null;
@@ -503,7 +539,23 @@ function parseMentions(content: string): Array<{
         }
 
         if (rawText.startsWith('http')) {
-            segments.push({ type: 'url', text: rawText, url: rawText });
+            const internalHref = isSameDomainUrl(rawText);
+
+            if (internalHref) {
+                segments.push({
+                    type: 'url',
+                    text: rawText,
+                    url: internalHref,
+                    isSameDomain: true,
+                });
+            } else {
+                segments.push({
+                    type: 'url',
+                    text: rawText,
+                    url: rawText,
+                    isSameDomain: false,
+                });
+            }
         } else {
             // mention
             const username = match[2]
@@ -1090,6 +1142,16 @@ function parseMentions(content: string): Array<{
                         >
                             {{ seg.text }}
                         </Link>
+                        <Link
+                            v-else-if="
+                                seg.type === 'url' &&
+                                seg.url &&
+                                seg.isSameDomain
+                            "
+                            :href="seg.url"
+                            class="break-all text-indigo-600 underline underline-offset-2 hover:text-indigo-500 dark:text-indigo-400"
+                            >{{ seg.text }}</Link
+                        >
                         <a
                             v-else-if="seg.type === 'url' && seg.url"
                             :href="seg.url"
@@ -1278,6 +1340,16 @@ function parseMentions(content: string): Array<{
                                 >
                                     {{ seg.text }}
                                 </Link>
+                                <Link
+                                    v-else-if="
+                                        seg.type === 'url' &&
+                                        seg.url &&
+                                        seg.isSameDomain
+                                    "
+                                    :href="seg.url"
+                                    class="break-all text-indigo-600 underline underline-offset-2 hover:text-indigo-500 dark:text-indigo-400"
+                                    >{{ seg.text }}</Link
+                                >
                                 <a
                                     v-else-if="seg.type === 'url' && seg.url"
                                     :href="seg.url"
