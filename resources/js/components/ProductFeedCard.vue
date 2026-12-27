@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Layers, Users } from 'lucide-vue-next';
+import { ArrowRight, Layers, Users } from 'lucide-vue-next';
 import { computed } from 'vue';
 import type { ProductItem } from '@/components/ProductCard.vue';
 
@@ -42,7 +42,7 @@ const displayImage = computed(() => {
         >
             <div
                 v-if="displayImage"
-                class="aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:w-40 dark:bg-gray-800"
+                class="aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:h-36 sm:w-52 dark:bg-gray-800"
             >
                 <img
                     :src="displayImage"
@@ -65,5 +65,15 @@ const displayImage = computed(() => {
                 </p>
             </div>
         </Link>
+
+        <div class="mt-3 flex justify-end">
+            <Link
+                href="/products"
+                class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 transition hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
+            >
+                <span>সব দেখুন</span>
+                <ArrowRight class="h-3.5 w-3.5" />
+            </Link>
+        </div>
     </article>
 </template>

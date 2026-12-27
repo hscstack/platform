@@ -22,6 +22,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import AdUnit from '@/components/AdUnit.vue';
 import BaseModal from '@/components/BaseModal.vue';
 import BlogFeedCard from '@/components/blogs/BlogFeedCard.vue';
+import ContributorFeedCard from '@/components/ContributorFeedCard.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import AskQuestionModal from '@/components/forum/AskQuestionModal.vue';
 import ForumFeedCard from '@/components/forum/ForumFeedCard.vue';
@@ -550,10 +551,16 @@ const loadMore = async () => {
                             v-else-if="item.feed_type === 'product'"
                             :product="item"
                         />
+                        <ContributorFeedCard
+                            v-else-if="
+                                item.feed_type === 'contributor_spotlight'
+                            "
+                            :contributors="item.contributors || []"
+                        />
 
-                        <!-- In-Feed Native Sponsored Ad (After 4th item, then every 12 items) -->
+                        <!-- In-Feed Native Sponsored Ad (After 7th item, then every 12 items) -->
                         <AdUnit
-                            v-if="(index + 1) % 12 === 4"
+                            v-if="(index + 1) % 12 === 7"
                             variant="in-feed"
                             title="Your Ad Goes Here — Sponsor HSCStack"
                             subtitle="Reach thousands of students. Study & education promotions only — strictly verified and student-safe."
