@@ -152,7 +152,8 @@ Route::middleware('throttle:60,1')->group(function () {
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::permanentRedirect('/projects', '/products');
 
-    Route::get('/about-us', [HomeController::class, 'aboutUs']);
+    Route::get('/contributors', [HomeController::class, 'aboutUs'])->name('contributors');
+    Route::redirect('/about-us', '/contributors', 301);
 
     Route::get('/login', [AuthController::class, 'index'])->name('login');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

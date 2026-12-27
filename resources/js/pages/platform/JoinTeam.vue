@@ -363,7 +363,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown));
                             class="truncate text-[11px] text-slate-500 dark:text-gray-400"
                         >
                             <Link
-                                href="/about-us"
+                                href="/contributors"
                                 class="hover:text-indigo-600 dark:hover:text-indigo-400"
                                 >About Us</Link
                             >

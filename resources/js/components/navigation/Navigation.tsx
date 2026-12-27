@@ -102,14 +102,6 @@ function resolveNavItemHref(
     return href;
 }
 
-function isActiveAdminRoute(to: string, currentUrl: string): boolean {
-    if (to === '/admin') {
-        return currentUrl === '/admin' || currentUrl.startsWith('/admin?');
-    }
-
-    return currentUrl.startsWith(to);
-}
-
 /**
  * Opens the dropdown from the row label. Stops propagation so the
  * label-targeted event never reaches the document outside-click
@@ -249,7 +241,27 @@ export const SiteRail = defineComponent({
 
         const { theme, toggle } = useDarkMode();
         const showLogoutModal = ref(false);
+        const railProfileOpen = ref(false);
+        const railProfileRef = ref<HTMLElement | null>(null);
         const notifRowRef = ref<HTMLElement | null>(null);
+
+        const handleRailOutsideClick = (e: MouseEvent) => {
+            if (
+                railProfileOpen.value &&
+                railProfileRef.value &&
+                !railProfileRef.value.contains(e.target as Node)
+            ) {
+                railProfileOpen.value = false;
+            }
+        };
+
+        onMounted(() => {
+            document.addEventListener('click', handleRailOutsideClick);
+        });
+
+        onBeforeUnmount(() => {
+            document.removeEventListener('click', handleRailOutsideClick);
+        });
 
         const homeHref = computed(() =>
             preferredHomeHref(currentUrl.value, (page.props.auth as any)?.user),
@@ -389,62 +401,6 @@ export const SiteRail = defineComponent({
                                         </Link>
                                     );
                                 })}
-                                {canAccessAdmin.value && (
-                                    <Link
-                                        href="/admin"
-                                        class={[
-                                            'group flex h-[60px] w-full flex-col items-center justify-center rounded-xl px-1 text-center transition-colors duration-150',
-                                            isActiveAdminRoute(
-                                                '/admin',
-                                                currentUrl.value,
-                                            )
-                                                ? 'bg-indigo-50/80 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-200'
-                                                : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100',
-                                        ]}
-                                        title="Dashboard"
-                                    >
-                                        <MaterialIcon
-                                            name="dashboard"
-                                            size={22}
-                                            class={`shrink-0 transition-colors duration-150 ${
-                                                isActiveAdminRoute(
-                                                    '/admin',
-                                                    currentUrl.value,
-                                                )
-                                                    ? 'text-indigo-600 dark:text-indigo-300'
-                                                    : 'text-slate-500 group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-300'
-                                            }`}
-                                        />
-                                        <span class="mt-1 max-w-[64px] truncate text-[10px] leading-tight font-medium">
-                                            Dashboard
-                                        </span>
-                                    </Link>
-                                )}
-                                {user.value && (
-                                    <Link
-                                        href="/my-submissions"
-                                        class={[
-                                            'group flex h-[60px] w-full flex-col items-center justify-center rounded-xl px-1 text-center transition-colors duration-150',
-                                            isActive('/my-submissions')
-                                                ? 'bg-indigo-50/80 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-200'
-                                                : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100',
-                                        ]}
-                                        title="My Submissions"
-                                    >
-                                        <MaterialIcon
-                                            name="upload_file"
-                                            size={22}
-                                            class={`shrink-0 transition-colors duration-150 ${
-                                                isActive('/my-submissions')
-                                                    ? 'text-indigo-600 dark:text-indigo-300'
-                                                    : 'text-slate-500 group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-300'
-                                            }`}
-                                        />
-                                        <span class="mt-1 max-w-[64px] truncate text-[10px] leading-tight font-medium">
-                                            Submissions
-                                        </span>
-                                    </Link>
-                                )}
                             </nav>
                         ) : (
                             /* Expanded: Standard 280px Guide */
@@ -508,67 +464,6 @@ export const SiteRail = defineComponent({
                                         </Link>
                                     );
                                 })}
-                                {canAccessAdmin.value && (
-                                    <Link
-                                        href="/admin"
-                                        class={[
-                                            'group flex h-10 items-center gap-3 rounded-[10px] px-3 text-[13px] font-medium tracking-tight transition-colors duration-150',
-                                            isActiveAdminRoute(
-                                                '/admin',
-                                                currentUrl.value,
-                                            )
-                                                ? 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/60 dark:bg-indigo-500/10 dark:text-indigo-200 dark:ring-indigo-500/20'
-                                                : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100',
-                                        ]}
-                                    >
-                                        <MaterialIcon
-                                            name="dashboard"
-                                            size={22}
-                                            class={`shrink-0 transition-colors duration-150 ${
-                                                isActiveAdminRoute(
-                                                    '/admin',
-                                                    currentUrl.value,
-                                                )
-                                                    ? 'text-indigo-600 dark:text-indigo-300'
-                                                    : 'text-slate-500 group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-300'
-                                            }`}
-                                        />
-                                        <span class="truncate">Dashboard</span>
-                                        {isActiveAdminRoute(
-                                            '/admin',
-                                            currentUrl.value,
-                                        ) && (
-                                            <span class="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-600 dark:bg-indigo-400" />
-                                        )}
-                                    </Link>
-                                )}
-                                {user.value && (
-                                    <Link
-                                        href="/my-submissions"
-                                        class={[
-                                            'group flex h-10 items-center gap-3 rounded-[10px] px-3 text-[13px] font-medium tracking-tight transition-colors duration-150',
-                                            isActive('/my-submissions')
-                                                ? 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/60 dark:bg-indigo-500/10 dark:text-indigo-200 dark:ring-indigo-500/20'
-                                                : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100',
-                                        ]}
-                                    >
-                                        <MaterialIcon
-                                            name="upload_file"
-                                            size={22}
-                                            class={`shrink-0 transition-colors duration-150 ${
-                                                isActive('/my-submissions')
-                                                    ? 'text-indigo-600 dark:text-indigo-300'
-                                                    : 'text-slate-500 group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-300'
-                                            }`}
-                                        />
-                                        <span class="truncate">
-                                            My Submissions
-                                        </span>
-                                        {isActive('/my-submissions') && (
-                                            <span class="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-600 dark:bg-indigo-400" />
-                                        )}
-                                    </Link>
-                                )}
 
                                 {/* Platform & Community Section */}
                                 <div class="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800/60">
@@ -577,10 +472,10 @@ export const SiteRail = defineComponent({
                                     </p>
                                     <div class="space-y-1">
                                         <Link
-                                            href="/about-us"
+                                            href="/contributors"
                                             class={[
                                                 'group flex h-10 items-center gap-3 rounded-[10px] px-3 text-[13px] font-medium tracking-tight transition-colors duration-150',
-                                                isActive('/about-us')
+                                                isActive('/contributors')
                                                     ? 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/60 dark:bg-indigo-500/10 dark:text-indigo-200 dark:ring-indigo-500/20'
                                                     : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100',
                                             ]}
@@ -589,7 +484,7 @@ export const SiteRail = defineComponent({
                                                 name="groups"
                                                 size={22}
                                                 class={`shrink-0 transition-colors duration-150 ${
-                                                    isActive('/about-us')
+                                                    isActive('/contributors')
                                                         ? 'text-indigo-600 dark:text-indigo-300'
                                                         : 'text-slate-500 group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-300'
                                                 }`}
@@ -597,7 +492,7 @@ export const SiteRail = defineComponent({
                                             <span class="truncate">
                                                 Our Contributors
                                             </span>
-                                            {isActive('/about-us') && (
+                                            {isActive('/contributors') && (
                                                 <span class="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-600 dark:bg-indigo-400" />
                                             )}
                                         </Link>
@@ -655,7 +550,7 @@ export const SiteRail = defineComponent({
                     </div>
 
                     {/* Footer controls */}
-                    <div class="border-t border-slate-200/60 bg-white/40 p-2 backdrop-blur-sm dark:border-slate-800/60 dark:bg-slate-900/40 dark:backdrop-blur-sm">
+                    <div class="relative z-20 border-t border-slate-200/60 bg-white/40 p-2 backdrop-blur-sm dark:border-slate-800/60 dark:bg-slate-900/40 dark:backdrop-blur-sm">
                         {props.collapsed ? (
                             /* Collapsed footer (strictly w-[56px] centered within 72px sidebar) */
                             <div class="flex w-[56px] flex-col items-center space-y-1.5">
@@ -731,7 +626,7 @@ export const SiteRail = defineComponent({
                             </div>
                         ) : (
                             /* Expanded footer (w-[264px]) */
-                            <div class="w-[264px] space-y-1.5 overflow-hidden">
+                            <div class="w-[264px] space-y-1.5">
                                 {/* Notifications & Theme Toggle (Inline) */}
                                 {user.value && (
                                     <div
@@ -827,14 +722,101 @@ export const SiteRail = defineComponent({
                                             </button>
                                         </div>
                                     ) : (
-                                        <div class="flex items-center justify-between gap-3 rounded-xl border bg-white px-3 py-2.5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-                                            <Link
-                                                href={
-                                                    user.value.username
-                                                        ? `/u/${user.value.username}`
-                                                        : '/profile'
-                                                }
-                                                class="flex min-w-0 items-center gap-2.5"
+                                        <div
+                                            ref={railProfileRef}
+                                            class="relative flex items-center justify-between gap-3 rounded-xl border bg-white px-3 py-2.5 shadow-sm dark:border-slate-700 dark:bg-slate-800"
+                                        >
+                                            <Transition
+                                                enterActiveClass="transition duration-150 ease-out"
+                                                enterFromClass="opacity-0 translate-y-2 scale-95"
+                                                enterToClass="opacity-100 translate-y-0 scale-100"
+                                                leaveActiveClass="transition duration-100 ease-in"
+                                                leaveFromClass="opacity-100 translate-y-0 scale-100"
+                                                leaveToClass="opacity-0 translate-y-2 scale-95"
+                                            >
+                                                {railProfileOpen.value && (
+                                                    <div class="absolute right-0 bottom-full left-0 z-50 mb-2 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-800">
+                                                        <Link
+                                                            href={
+                                                                user.value
+                                                                    .username
+                                                                    ? `/u/${user.value.username}`
+                                                                    : '/profile'
+                                                            }
+                                                            onClick={() => {
+                                                                railProfileOpen.value = false;
+                                                            }}
+                                                            class="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700/70"
+                                                        >
+                                                            <MaterialIcon
+                                                                name="person"
+                                                                size={18}
+                                                                class="text-slate-500 dark:text-slate-400"
+                                                            />
+                                                            <span>
+                                                                My Profile
+                                                            </span>
+                                                        </Link>
+                                                        <Link
+                                                            href="/my-submissions"
+                                                            onClick={() => {
+                                                                railProfileOpen.value = false;
+                                                            }}
+                                                            class="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700/70"
+                                                        >
+                                                            <MaterialIcon
+                                                                name="upload_file"
+                                                                size={18}
+                                                                class="text-slate-500 dark:text-slate-400"
+                                                            />
+                                                            <span>
+                                                                My Submissions
+                                                            </span>
+                                                        </Link>
+                                                        {canAccessAdmin.value && (
+                                                            <Link
+                                                                href="/admin"
+                                                                onClick={() => {
+                                                                    railProfileOpen.value = false;
+                                                                }}
+                                                                class="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700/70"
+                                                            >
+                                                                <MaterialIcon
+                                                                    name="dashboard"
+                                                                    size={18}
+                                                                    class="text-slate-500 dark:text-slate-400"
+                                                                />
+                                                                <span>
+                                                                    Dashboard
+                                                                </span>
+                                                            </Link>
+                                                        )}
+                                                        <Link
+                                                            href="/support"
+                                                            onClick={() => {
+                                                                railProfileOpen.value = false;
+                                                            }}
+                                                            class="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700/70"
+                                                        >
+                                                            <MaterialIcon
+                                                                name="help"
+                                                                size={18}
+                                                                class="text-slate-500 dark:text-slate-400"
+                                                            />
+                                                            <span>
+                                                                Support Center
+                                                            </span>
+                                                        </Link>
+                                                    </div>
+                                                )}
+                                            </Transition>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    railProfileOpen.value =
+                                                        !railProfileOpen.value;
+                                                }}
+                                                class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left"
                                             >
                                                 {user.value.image_url ? (
                                                     <img
@@ -859,7 +841,7 @@ export const SiteRail = defineComponent({
                                                         {user.value.email}
                                                     </p>
                                                 </div>
-                                            </Link>
+                                            </button>
                                             <div class="flex shrink-0 items-center gap-1">
                                                 <button
                                                     type="button"
@@ -1348,6 +1330,22 @@ export const SiteDrawer = defineComponent({
                                                             </span>
                                                         </Link>
                                                     )}
+                                                    <Link
+                                                        href="/support"
+                                                        onClick={() => {
+                                                            isProfileMenuOpen.value = false;
+                                                        }}
+                                                        class="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-slate-800/80"
+                                                    >
+                                                        <MaterialIcon
+                                                            name="help"
+                                                            size={18}
+                                                            class="text-slate-500 dark:text-slate-400"
+                                                        />
+                                                        <span>
+                                                            Support Center
+                                                        </span>
+                                                    </Link>
                                                 </div>
 
                                                 <div class="border-t border-slate-100 pt-1 dark:border-slate-800">
@@ -1519,11 +1517,13 @@ export const SiteDrawer = defineComponent({
                                             </p>
                                             <nav class="space-y-0.5 px-2.5">
                                                 <Link
-                                                    href="/about-us"
+                                                    href="/contributors"
                                                     onClick={close}
                                                     class={[
                                                         'group flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-[13px] font-medium tracking-tight transition-all duration-150 ease-out',
-                                                        isActive('/about-us')
+                                                        isActive(
+                                                            '/contributors',
+                                                        )
                                                             ? 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/60 dark:bg-indigo-500/10 dark:text-indigo-200 dark:ring-indigo-500/20'
                                                             : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100',
                                                     ]}
@@ -1533,7 +1533,7 @@ export const SiteDrawer = defineComponent({
                                                         size={22}
                                                         class={`shrink-0 transition-colors duration-150 ${
                                                             isActive(
-                                                                '/about-us',
+                                                                '/contributors',
                                                             )
                                                                 ? 'text-indigo-600 dark:text-indigo-300'
                                                                 : 'text-slate-500 group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-300'
@@ -1542,7 +1542,9 @@ export const SiteDrawer = defineComponent({
                                                     <span class="truncate">
                                                         Our Contributors
                                                     </span>
-                                                    {isActive('/about-us') && (
+                                                    {isActive(
+                                                        '/contributors',
+                                                    ) && (
                                                         <span class="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-600 dark:bg-indigo-400" />
                                                     )}
                                                 </Link>

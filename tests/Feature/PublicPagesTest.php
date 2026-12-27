@@ -47,7 +47,7 @@ test('the about us page loads successfully and separates board members', functio
         'priority' => 5,
     ]);
 
-    $response = $this->get('/about-us');
+    $response = $this->get('/contributors');
 
     $response->assertStatus(200);
     $response->assertInertia(fn (AssertableInertia $page) => $page

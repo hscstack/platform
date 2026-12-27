@@ -227,6 +227,22 @@ class HomeController extends Controller
                     $featuredProduct->feed_type = 'product';
                     array_splice($merged, min(1, count($merged)), 0, [$featuredProduct->toArray()]);
                 }
+
+                $spotlightContributors = User::query()
+                    ->where('is_verified', true)
+                    ->whereNotNull('username')
+                    ->inRandomOrder()
+                    ->take(4)
+                    ->get(['id', 'name', 'username', 'image_path', 'institution', 'is_verified'])
+                    ->toArray();
+
+                if (! empty($spotlightContributors)) {
+                    array_splice($merged, min(7, count($merged)), 0, [[
+                        'feed_type' => 'contributor_spotlight',
+                        'id' => 'contributor-spotlight',
+                        'contributors' => $spotlightContributors,
+                    ]]);
+                }
             }
 
             return [

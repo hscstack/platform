@@ -22,6 +22,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import AdUnit from '@/components/AdUnit.vue';
 import BaseModal from '@/components/BaseModal.vue';
 import BlogFeedCard from '@/components/blogs/BlogFeedCard.vue';
+import ContributorFeedCard from '@/components/ContributorFeedCard.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import AskQuestionModal from '@/components/forum/AskQuestionModal.vue';
 import ForumFeedCard from '@/components/forum/ForumFeedCard.vue';
@@ -549,6 +550,12 @@ const loadMore = async () => {
                         <ProductFeedCard
                             v-else-if="item.feed_type === 'product'"
                             :product="item"
+                        />
+                        <ContributorFeedCard
+                            v-else-if="
+                                item.feed_type === 'contributor_spotlight'
+                            "
+                            :contributors="item.contributors || []"
                         />
 
                         <!-- In-Feed Native Sponsored Ad (After 4th item, then every 12 items) -->

@@ -26,7 +26,7 @@ class GenerateSitemap extends Command
             '/peers',
             '/blogs',
             '/forum',
-            '/about-us',
+            '/contributors',
             '/products',
             '/guide',
             '/ai',

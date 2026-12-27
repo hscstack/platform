@@ -300,7 +300,7 @@ const submitForm = () => {
                             >
                                 Marks this user as a core company member.
                                 Grouped in the top "Board of Directors" section
-                                on the /about-us team page.
+                                on the /contributors team page.
                             </p>
                         </div>
                     </div>
