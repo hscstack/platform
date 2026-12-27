@@ -674,11 +674,39 @@ const typeMismatchWarning = computed<string | null>(() => {
     return null;
 });
 
-const isFormValid = computed(() => {
-    if (!form.value.title.trim()) {
-        return false;
+const resourceTypeLabels: Record<string, string> = {
+    handnote: 'হ্যান্ডনোট',
+    note: 'হ্যান্ডনোট',
+    book: 'বই',
+    pdf: 'PDF',
+    video: 'ভিডিও লেকচার',
+    guideline: 'গাইডলাইন',
+    question: 'প্রশ্ন',
+};
+
+const getGeneratedTitle = (): string => {
+    const typeLabel =
+        resourceTypeLabels[form.value.resource_type] ||
+        form.value.resource_type ||
+        'রিসোর্স';
+    const chapter = availableNodes.value.find(
+        (n) => Number(n.id) === Number(selectedNodeId.value),
+    );
+    const chapterName = chapter?.name?.trim();
+
+    if (chapterName) {
+        return `${chapterName} — ${typeLabel}`;
     }
 
+    const subject = props.subjects?.find(
+        (s) => Number(s.id) === Number(selectedSubjectId.value),
+    );
+    const subjectName = subject?.name?.trim();
+
+    return subjectName ? `${subjectName} — ${typeLabel}` : typeLabel;
+};
+
+const isFormValid = computed(() => {
     const active = activeItems.value;
 
     if (active.length === 0) {
@@ -831,9 +859,11 @@ const handleSubmit = async () => {
 
         uploadProgress.value = 'সংরক্ষণ করা হচ্ছে...';
 
+        const resolvedTitle = form.value.title.trim() || getGeneratedTitle();
+
         const payload: Record<string, any> = {
             resource_type: form.value.resource_type,
-            title: form.value.title.trim(),
+            title: resolvedTitle,
             description: form.value.description.trim() || null,
             items: itemsPayload,
             subject_id: selectedSubjectId.value,
@@ -1003,12 +1033,13 @@ const handleSubmit = async () => {
                     <label
                         class="mb-1 block text-xs font-bold text-slate-700 dark:text-gray-300"
                     >
-                        রিসোর্সের শিরোনাম <span class="text-rose-500">*</span>
+                        রিসোর্সের শিরোনাম
+                        <span class="font-normal text-slate-400">(ঐচ্ছিক)</span>
                     </label>
                     <input
                         v-model="form.title"
                         type="text"
-                        placeholder="যেমন: গতিবিদ্যা পূর্ণাঙ্গ হ্যান্ডনোট..."
+                        placeholder="খালি রাখলে অধ্যায় ও ধরন থেকে স্বয়ংক্রিয়ভাবে তৈরি হবে..."
                         class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500"
                     />
                 </div>
@@ -1378,11 +1409,9 @@ const handleSubmit = async () => {
                         :disabled="isSubmitting || !isFormValid"
                         :title="
                             typeMismatchWarning ||
-                            (!form.title.trim()
-                                ? 'রিসোর্সের শিরোনাম দিন'
-                                : activeItems.length === 0
-                                  ? 'কমপক্ষে একটি পৃষ্ঠা বা ভিডিও যোগ করুন'
-                                  : '')
+                            (activeItems.length === 0
+                                ? 'কমপক্ষে একটি পৃষ্ঠা বা ভিডিও যোগ করুন'
+                                : '')
                         "
                         @click="handleSubmit"
                         class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"

@@ -29,6 +29,15 @@ export const primaryNavItems: NavItem[] = [
         showInBottom: true,
     },
     {
+        label: 'Peers',
+        labelBn: 'সহপাঠী (Peers)',
+        href: '/peers',
+        icon: 'group',
+        match: (url) => url.startsWith('/peers'),
+        showInBottom: true,
+        showInNavRail: true,
+    },
+    {
         label: 'Tracker',
         labelBn: 'স্টাডি ট্র্যাকার',
         href: '/tracker',
@@ -42,7 +51,7 @@ export const primaryNavItems: NavItem[] = [
         href: '/leaderboard',
         icon: 'leaderboard',
         match: (url) => url.startsWith('/leaderboard'),
-        showInBottom: true,
+        showInBottom: false,
     },
     {
         label: 'Forum',
@@ -65,15 +74,6 @@ export const primaryNavItems: NavItem[] = [
         icon: 'menu_book',
         match: (url) => url.startsWith('/blogs'),
         showInBottom: false,
-    },
-    {
-        label: 'Peers',
-        labelBn: 'সহপাঠী (Peers)',
-        href: '/peers',
-        icon: 'group',
-        match: (url) => url.startsWith('/peers'),
-        showInBottom: false,
-        showInNavRail: false,
     },
     {
         label: 'HSCStack AI',

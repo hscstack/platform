@@ -77,6 +77,7 @@ interface MessageSegment {
     text: string;
     username?: string;
     url?: string;
+    isSameDomain?: boolean;
 }
 
 const props = defineProps<{
@@ -1275,19 +1276,22 @@ const getBaseDomain = (hostname: string): string => {
     return parts.slice(-2).join('.');
 };
 
-const isPlatformUrl = (urlString: string): boolean => {
+const classifyPlatformUrl = (
+    urlString: string,
+): { kind: 'same' | 'subdomain' | 'external'; href: string } => {
     if (urlString.startsWith('/')) {
-        return true;
+        return { kind: 'same', href: urlString };
     }
 
     try {
         const parsed = new URL(urlString);
         const parsedHostname = parsed.hostname.toLowerCase();
+        const exactHosts = new Set<string>();
         const baseDomains = new Set<string>();
 
         if (typeof window !== 'undefined' && window.location.hostname) {
             const currentHost = window.location.hostname.toLowerCase();
-            baseDomains.add(currentHost);
+            exactHosts.add(currentHost);
             baseDomains.add(getBaseDomain(currentHost));
         }
 
@@ -1297,11 +1301,18 @@ const isPlatformUrl = (urlString: string): boolean => {
             try {
                 const appParsed = new URL(envAppUrl);
                 const envHost = appParsed.hostname.toLowerCase();
-                baseDomains.add(envHost);
+                exactHosts.add(envHost);
                 baseDomains.add(getBaseDomain(envHost));
             } catch {
                 // ignore
             }
+        }
+
+        if (exactHosts.has(parsedHostname)) {
+            return {
+                kind: 'same',
+                href: `${parsed.pathname}${parsed.search}${parsed.hash}` || '/',
+            };
         }
 
         for (const base of baseDomains) {
@@ -1313,13 +1324,13 @@ const isPlatformUrl = (urlString: string): boolean => {
                 parsedHostname === base ||
                 parsedHostname.endsWith(`.${base}`)
             ) {
-                return true;
+                return { kind: 'subdomain', href: urlString };
             }
         }
 
-        return false;
+        return { kind: 'external', href: urlString };
     } catch {
-        return false;
+        return { kind: 'external', href: urlString };
     }
 };
 
@@ -1369,17 +1380,29 @@ const parseMessageSegments = (content: string): MessageSegment[] => {
                     text: rawText,
                 });
             }
-        } else if (rawText && isPlatformUrl(rawText)) {
-            segments.push({
-                type: 'link',
-                text: rawText,
-                url: rawText,
-            });
         } else if (rawText) {
-            segments.push({
-                type: 'text',
-                text: rawText,
-            });
+            const classified = classifyPlatformUrl(rawText);
+
+            if (classified.kind === 'same') {
+                segments.push({
+                    type: 'link',
+                    text: rawText,
+                    url: classified.href,
+                    isSameDomain: true,
+                });
+            } else if (classified.kind === 'subdomain') {
+                segments.push({
+                    type: 'link',
+                    text: rawText,
+                    url: classified.href,
+                    isSameDomain: false,
+                });
+            } else {
+                segments.push({
+                    type: 'text',
+                    text: rawText,
+                });
+            }
         }
 
         if (trailingPunctuation) {
@@ -1860,6 +1883,18 @@ onUnmounted(() => {
                                         "
                                         :href="`/u/${seg.username}`"
                                         class="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                                        @click.stop
+                                    >
+                                        {{ seg.text }}
+                                    </Link>
+                                    <Link
+                                        v-else-if="
+                                            seg.type === 'link' &&
+                                            seg.url &&
+                                            seg.isSameDomain
+                                        "
+                                        :href="seg.url"
+                                        class="font-medium break-all text-indigo-600 underline underline-offset-2 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
                                         @click.stop
                                     >
                                         {{ seg.text }}

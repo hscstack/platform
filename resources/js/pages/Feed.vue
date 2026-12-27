@@ -360,8 +360,8 @@ const loadMore = async () => {
                     </div>
                 </div>
 
-                <!-- Mobile Quick Peer Search Pill (Visible on phones only) -->
-                <div class="mb-4 block lg:hidden">
+                <!-- Mobile Quick Peer Search Pill (Hidden on mobile per request) -->
+                <div class="hidden">
                     <button
                         type="button"
                         @click="handleMobilePeerClick"
@@ -546,9 +546,9 @@ const loadMore = async () => {
                             :blog="item"
                         />
 
-                        <!-- In-Feed Native Sponsored Ad (Injected once every 12 items) -->
+                        <!-- In-Feed Native Sponsored Ad (After 4th item, then every 12 items) -->
                         <AdUnit
-                            v-if="(index + 1) % 12 === 0"
+                            v-if="(index + 1) % 12 === 4"
                             variant="in-feed"
                             title="Your Ad Goes Here — Sponsor HSCStack"
                             subtitle="Reach thousands of students. Study & education promotions only — strictly verified and student-safe."
