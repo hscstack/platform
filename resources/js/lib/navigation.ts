@@ -38,6 +38,14 @@ export const primaryNavItems: NavItem[] = [
         showInNavRail: true,
     },
     {
+        label: 'Tracker',
+        labelBn: 'স্টাডি ট্র্যাকার',
+        href: '/tracker',
+        icon: 'timer',
+        match: (url) => url.startsWith('/tracker'),
+        showInBottom: true,
+    },
+    {
         label: 'Forum',
         href: '/forum',
         icon: 'forum',
@@ -50,14 +58,6 @@ export const primaryNavItems: NavItem[] = [
         href: '/chat',
         icon: 'chat',
         match: (url) => url.startsWith('/chat'),
-        showInBottom: true,
-    },
-    {
-        label: 'Tracker',
-        labelBn: 'স্টাডি ট্র্যাকার',
-        href: '/tracker',
-        icon: 'timer',
-        match: (url) => url.startsWith('/tracker'),
         showInBottom: true,
     },
     {
