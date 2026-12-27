@@ -26,6 +26,7 @@ import EmptyState from '@/components/EmptyState.vue';
 import AskQuestionModal from '@/components/forum/AskQuestionModal.vue';
 import ForumFeedCard from '@/components/forum/ForumFeedCard.vue';
 import NoticeDialog from '@/components/NoticeDialog.vue';
+import ProductFeedCard from '@/components/ProductFeedCard.vue';
 import PwaInstallPrompt from '@/components/PwaInstallPrompt.vue';
 import ResourceFeedCard from '@/components/resources/ResourceFeedCard.vue';
 import ResourceFormModal from '@/components/resources/ResourceFormModal.vue';
@@ -544,6 +545,10 @@ const loadMore = async () => {
                         <BlogFeedCard
                             v-else-if="item.feed_type === 'blog'"
                             :blog="item"
+                        />
+                        <ProductFeedCard
+                            v-else-if="item.feed_type === 'product'"
+                            :product="item"
                         />
 
                         <!-- In-Feed Native Sponsored Ad (After 4th item, then every 12 items) -->
