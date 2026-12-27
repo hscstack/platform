@@ -217,6 +217,8 @@ class HomeController extends Controller
             }
 
             if ($page === 1) {
+                $promoCards = [];
+
                 $featuredProduct = Product::query()
                     ->where('is_active', true)
                     ->orderBy('sort_order')
@@ -225,7 +227,7 @@ class HomeController extends Controller
 
                 if ($featuredProduct) {
                     $featuredProduct->feed_type = 'product';
-                    array_splice($merged, min(1, count($merged)), 0, [$featuredProduct->toArray()]);
+                    $promoCards[] = $featuredProduct->toArray();
                 }
 
                 $spotlightContributors = User::query()
@@ -237,11 +239,23 @@ class HomeController extends Controller
                     ->toArray();
 
                 if (! empty($spotlightContributors)) {
-                    array_splice($merged, min(3, count($merged)), 0, [[
+                    $promoCards[] = [
                         'feed_type' => 'contributor_spotlight',
                         'id' => 'contributor-spotlight',
                         'contributors' => $spotlightContributors,
-                    ]]);
+                    ];
+                }
+
+                if (count($promoCards) === 2 && random_int(0, 1) === 1) {
+                    $promoCards = array_reverse($promoCards);
+                }
+
+                if (isset($promoCards[0])) {
+                    array_splice($merged, min(1, count($merged)), 0, [$promoCards[0]]);
+                }
+
+                if (isset($promoCards[1])) {
+                    array_splice($merged, min(4, count($merged)), 0, [$promoCards[1]]);
                 }
             }
 
