@@ -237,7 +237,7 @@ class HomeController extends Controller
                     ->toArray();
 
                 if (! empty($spotlightContributors)) {
-                    array_splice($merged, min(4, count($merged)), 0, [[
+                    array_splice($merged, min(3, count($merged)), 0, [[
                         'feed_type' => 'contributor_spotlight',
                         'id' => 'contributor-spotlight',
                         'contributors' => $spotlightContributors,

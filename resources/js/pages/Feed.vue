@@ -558,9 +558,9 @@ const loadMore = async () => {
                             :contributors="item.contributors || []"
                         />
 
-                        <!-- In-Feed Native Sponsored Ad (After 4th item, then every 12 items) -->
+                        <!-- In-Feed Native Sponsored Ad (After 7th item, then every 12 items) -->
                         <AdUnit
-                            v-if="(index + 1) % 12 === 4"
+                            v-if="(index + 1) % 12 === 7"
                             variant="in-feed"
                             title="Your Ad Goes Here — Sponsor HSCStack"
                             subtitle="Reach thousands of students. Study & education promotions only — strictly verified and student-safe."
