@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { Clock, User as UserIcon } from 'lucide-vue-next';
+import { ChevronRight, Clock, Trophy, User as UserIcon } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AuthModal from '@/components/AuthModal.vue';
 import StopwatchWidget from '@/components/tracker/StopwatchWidget.vue';
@@ -100,6 +100,38 @@ function handleAuthRequired(
                     "
                 />
             </div>
+
+            <!-- Leaderboard Callout Section -->
+            <Link
+                href="/leaderboard"
+                class="group flex items-center justify-between gap-4 rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50 via-white to-orange-50/70 p-4 shadow-2xs transition hover:border-amber-300 hover:shadow-sm active:scale-[0.99] sm:p-5 dark:border-amber-900/50 dark:from-amber-950/30 dark:via-gray-900 dark:to-orange-950/20 dark:hover:border-amber-800/70"
+            >
+                <div class="flex min-w-0 items-center gap-3.5">
+                    <div
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 shadow-2xs transition-transform group-hover:scale-105 dark:bg-amber-900/50 dark:text-amber-400"
+                    >
+                        <Trophy class="h-5 w-5" />
+                    </div>
+                    <div class="min-w-0">
+                        <h2
+                            class="text-sm font-bold text-slate-900 sm:text-base dark:text-gray-100"
+                        >
+                            Study Leaderboard
+                        </h2>
+                        <p
+                            class="mt-0.5 truncate text-xs text-slate-600 dark:text-gray-400"
+                        >
+                            দেখুন কারা আজ ও এই সপ্তাহে সবচেয়ে বেশি পড়াশোনা করছে
+                        </p>
+                    </div>
+                </div>
+                <span
+                    class="inline-flex shrink-0 items-center gap-1 rounded-xl bg-amber-500 px-3 py-2 text-xs font-bold text-white shadow-2xs transition group-hover:bg-amber-600"
+                >
+                    <span class="hidden sm:inline">লিডারবোর্ড দেখুন</span>
+                    <ChevronRight class="h-4 w-4" />
+                </span>
+            </Link>
 
             <!-- Subject & Chapter Checklist -->
             <div>

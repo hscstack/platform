@@ -51,7 +51,7 @@ class ProfileController extends Controller
 
         $user->update($validated);
 
-        return redirect()->route('profile.edit')
+        return redirect()->route('user.profile', ['username' => $user->username])
             ->with('success', 'Profile updated successfully.');
     }
 

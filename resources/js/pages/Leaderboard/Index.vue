@@ -890,7 +890,7 @@ onBeforeUnmount(() => {
                         <Users
                             class="h-4 w-4 text-indigo-600 dark:text-indigo-400"
                         />
-                        <span>সহপাঠী খুঁজুন (সকল শিক্ষার্থী দেখুন) →</span>
+                        <span>সকল শিক্ষার্থী দেখুন →</span>
                     </Link>
                 </div>
             </div>

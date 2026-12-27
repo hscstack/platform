@@ -26,6 +26,7 @@ import EmptyState from '@/components/EmptyState.vue';
 import AskQuestionModal from '@/components/forum/AskQuestionModal.vue';
 import ForumFeedCard from '@/components/forum/ForumFeedCard.vue';
 import NoticeDialog from '@/components/NoticeDialog.vue';
+import ProductFeedCard from '@/components/ProductFeedCard.vue';
 import PwaInstallPrompt from '@/components/PwaInstallPrompt.vue';
 import ResourceFeedCard from '@/components/resources/ResourceFeedCard.vue';
 import ResourceFormModal from '@/components/resources/ResourceFormModal.vue';
@@ -360,8 +361,8 @@ const loadMore = async () => {
                     </div>
                 </div>
 
-                <!-- Mobile Quick Peer Search Pill (Visible on phones only) -->
-                <div class="mb-4 block lg:hidden">
+                <!-- Mobile Quick Peer Search Pill (Hidden on mobile per request) -->
+                <div class="hidden">
                     <button
                         type="button"
                         @click="handleMobilePeerClick"
@@ -545,10 +546,14 @@ const loadMore = async () => {
                             v-else-if="item.feed_type === 'blog'"
                             :blog="item"
                         />
+                        <ProductFeedCard
+                            v-else-if="item.feed_type === 'product'"
+                            :product="item"
+                        />
 
-                        <!-- In-Feed Native Sponsored Ad (Injected once every 12 items) -->
+                        <!-- In-Feed Native Sponsored Ad (After 4th item, then every 12 items) -->
                         <AdUnit
-                            v-if="(index + 1) % 12 === 0"
+                            v-if="(index + 1) % 12 === 4"
                             variant="in-feed"
                             title="Your Ad Goes Here — Sponsor HSCStack"
                             subtitle="Reach thousands of students. Study & education promotions only — strictly verified and student-safe."

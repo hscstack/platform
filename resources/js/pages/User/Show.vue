@@ -683,6 +683,27 @@ const formatGroupName = (group?: string) => {
                                     {{ profileUser.name }}
                                 </h1>
 
+                                <span
+                                    v-if="
+                                        isOwnProfile &&
+                                        activityPrivacy &&
+                                        activityPrivacy !== 'public'
+                                    "
+                                    class="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300"
+                                    :title="
+                                        activityPrivacy === 'private'
+                                            ? 'Your profile activity is private (locked)'
+                                            : 'Your profile activity is locked to appreciators only'
+                                    "
+                                >
+                                    <Lock class="h-3 w-3" />
+                                    <span>{{
+                                        activityPrivacy === 'private'
+                                            ? 'Private'
+                                            : 'Locked'
+                                    }}</span>
+                                </span>
+
                                 <div
                                     v-if="profileUser.is_verified"
                                     ref="verifiedBadgeContainerRef"

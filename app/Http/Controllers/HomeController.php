@@ -7,6 +7,7 @@ use App\Models\Blog;
 use App\Models\BlogReaction;
 use App\Models\ForumPost;
 use App\Models\ForumVote;
+use App\Models\Product;
 use App\Models\Resource;
 use App\Models\ResourceVote;
 use App\Models\Subject;
@@ -213,6 +214,19 @@ class HomeController extends Controller
 
             while ($bIndex < count($bArr)) {
                 $merged[] = $bArr[$bIndex++];
+            }
+
+            if ($page === 1) {
+                $featuredProduct = Product::query()
+                    ->where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->first();
+
+                if ($featuredProduct) {
+                    $featuredProduct->feed_type = 'product';
+                    array_splice($merged, min(1, count($merged)), 0, [$featuredProduct->toArray()]);
+                }
             }
 
             return [

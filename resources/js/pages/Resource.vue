@@ -9,6 +9,7 @@ import {
     Clock,
     AlertCircle,
     Check,
+    Download,
     Loader2,
     Pencil,
     MessageSquare,
@@ -16,12 +17,14 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
 
+import AuthModal from '@/components/AuthModal.vue';
 import NoteReader from '@/components/resources/NoteReader.vue';
 import PdfViewer from '@/components/resources/PdfViewer.vue';
 import ResourceCommentsSection from '@/components/resources/ResourceCommentsSection.vue';
 import ResourceFormModal from '@/components/resources/ResourceFormModal.vue';
 import ResourceVoteButtons from '@/components/resources/ResourceVoteButtons.vue';
 import VideoSeriesPlayer from '@/components/resources/VideoSeriesPlayer.vue';
+import { useAuth } from '@/lib/useAuth';
 
 interface ResourceItem {
     id: number;
@@ -192,6 +195,76 @@ const handleDelete = () => {
 };
 
 // Determine which renderer to mount based on items format
+const { requireAuth, showAuthModal, authModalMessage } = useAuth();
+const isDownloadingZip = ref(false);
+const downloadProgress = ref('');
+
+const imageItems = computed(() =>
+    (props.resource.items || []).filter(
+        (item) => item.format === 'image' || primaryFormat.value === 'image',
+    ),
+);
+
+const downloadImagesAsZip = async () => {
+    if (!currentUser.value) {
+        requireAuth('ডাউনলোড করতে লগইন করুন।');
+
+        return;
+    }
+
+    if (isDownloadingZip.value || imageItems.value.length === 0) {
+        return;
+    }
+
+    isDownloadingZip.value = true;
+    downloadProgress.value = `0/${imageItems.value.length}`;
+
+    try {
+        const JSZip = (await import('jszip')).default;
+        const zip = new JSZip();
+
+        for (let i = 0; i < imageItems.value.length; i++) {
+            const item = imageItems.value[i];
+            const url = item.url || item.source;
+            const res = await fetch(url);
+
+            if (!res.ok) {
+                throw new Error(`Failed to fetch page ${i + 1}`);
+            }
+
+            const blob = await res.blob();
+            const extMatch = url
+                .split('?')[0]
+                .match(/\.(jpe?g|png|webp|gif)$/i);
+            const mimeExt = blob.type.split('/')[1]?.replace('jpeg', 'jpg');
+            const ext = extMatch ? extMatch[1].toLowerCase() : mimeExt || 'jpg';
+            const filename = `page-${String(i + 1).padStart(2, '0')}.${ext}`;
+            zip.file(filename, blob);
+            downloadProgress.value = `${i + 1}/${imageItems.value.length}`;
+        }
+
+        const content = await zip.generateAsync({ type: 'blob' });
+        const link = document.createElement('a');
+        const safeTitle = (props.resource.title || 'resource')
+            .toLowerCase()
+            .replace(/[^a-z0-9\u0980-\u09FF]+/gi, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 60);
+        link.href = URL.createObjectURL(content);
+        link.download = `${safeTitle || 'resource'}-images.zip`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    } catch (err) {
+        console.error('ZIP download failed:', err);
+        alert('ডাউনলোড করতে সমস্যা হয়েছে। পরে আবার চেষ্টা করুন।');
+    } finally {
+        isDownloadingZip.value = false;
+        downloadProgress.value = '';
+    }
+};
+
 const primaryFormat = computed<'image' | 'video' | 'pdf'>(() => {
     const firstItem = props.resource?.items?.[0];
 
@@ -672,6 +745,33 @@ onUnmounted(() => {
                     @voted="handleVoted"
                 />
 
+                <!-- Frontend ZIP Download Button for Image-Only Resources -->
+                <button
+                    v-if="primaryFormat === 'image' && imageItems.length > 0"
+                    type="button"
+                    :disabled="isDownloadingZip"
+                    @click="downloadImagesAsZip"
+                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
+                    :title="
+                        currentUser
+                            ? 'সব ছবি ZIP হিসেবে ডাউনলোড করুন'
+                            : 'ডাউনলোড করতে লগইন করুন'
+                    "
+                >
+                    <Loader2
+                        v-if="isDownloadingZip"
+                        class="h-3.5 w-3.5 animate-spin"
+                    />
+                    <Download v-else class="h-3.5 w-3.5" />
+                    <span>
+                        {{
+                            isDownloadingZip
+                                ? `Downloading (${downloadProgress})`
+                                : 'Download'
+                        }}
+                    </span>
+                </button>
+
                 <!-- Upvoters Avatar Stack & Modal Trigger (Forum Style) -->
                 <button
                     v-if="localUpvoters.length > 0"
@@ -922,4 +1022,6 @@ onUnmounted(() => {
             <ArrowUp class="h-4 w-4 stroke-[2.3]" />
         </button>
     </Transition>
+
+    <AuthModal v-model="showAuthModal" :message="authModalMessage" />
 </template>
