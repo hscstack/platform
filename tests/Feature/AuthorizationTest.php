@@ -77,7 +77,7 @@ test('authenticated user can update their profile without changing email', funct
         'about' => 'Hello world bio',
     ]);
 
-    $response->assertRedirect(route('profile.edit'));
+    $response->assertRedirect(route('user.profile', ['username' => $user->fresh()->username]));
     $response->assertSessionHas('success', 'Profile updated successfully.');
     expect($user->fresh()->name)->toBe('New Name')
         ->and($user->fresh()->institution)->toBe('Tech Corp')

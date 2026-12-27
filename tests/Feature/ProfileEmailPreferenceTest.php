@@ -12,7 +12,7 @@ test('users can opt out of emails from profile', function () {
         'receive_emails' => false,
     ]);
 
-    $response->assertRedirect(route('profile.edit'));
+    $response->assertRedirect(route('user.profile', ['username' => $user->fresh()->username]));
     $response->assertSessionHas('success');
 
     $this->assertFalse($user->fresh()->receive_emails);
@@ -28,7 +28,7 @@ test('users can re-enable emails from profile', function () {
         'receive_emails' => true,
     ]);
 
-    $response->assertRedirect(route('profile.edit'));
+    $response->assertRedirect(route('user.profile', ['username' => $user->fresh()->username]));
     $response->assertSessionHas('success');
 
     $this->assertTrue($user->fresh()->receive_emails);

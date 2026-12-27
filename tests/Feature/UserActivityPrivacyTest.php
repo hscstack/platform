@@ -128,6 +128,6 @@ test('user can update activity_privacy in profile settings', function () {
         'activity_privacy' => 'appreciators_only',
     ]);
 
-    $response->assertRedirect(route('profile.edit'));
+    $response->assertRedirect(route('user.profile', ['username' => $user->fresh()->username]));
     expect($user->fresh()->activity_privacy)->toBe('appreciators_only');
 });

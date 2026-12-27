@@ -21,7 +21,7 @@ test('authenticated user can update their username in profile', function () {
         'username' => 'custom_tajim',
     ]);
 
-    $response->assertRedirect(route('profile.edit'));
+    $response->assertRedirect(route('user.profile', ['username' => 'custom_tajim']));
     expect($user->fresh()->username)->toBe('custom_tajim');
 });
 
@@ -53,7 +53,7 @@ test('user can submit profile without changing their existing username', functio
         'username' => 'my_handle',
     ]);
 
-    $response->assertRedirect(route('profile.edit'));
+    $response->assertRedirect(route('user.profile', ['username' => 'my_handle']));
     expect($user->fresh()->name)->toBe('Updated Name');
     expect($user->fresh()->username)->toBe('my_handle');
 });
