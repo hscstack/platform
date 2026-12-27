@@ -12,9 +12,14 @@ export interface SpotlightContributor {
     is_verified?: boolean;
 }
 
-defineProps<{
+const props = defineProps<{
     contributors: SpotlightContributor[];
 }>();
+
+const hiddenMobileIndex =
+    props.contributors.length > 3
+        ? Math.floor(Math.random() * props.contributors.length)
+        : -1;
 </script>
 
 <template>
@@ -47,11 +52,12 @@ defineProps<{
 
         <div class="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <Link
-                v-for="person in contributors"
+                v-for="(person, index) in contributors"
                 :key="person.id"
                 :href="`/u/${person.username}`"
                 @click.stop
-                class="group flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white p-2.5 transition hover:border-indigo-300 hover:shadow-2xs dark:border-gray-800 dark:bg-gray-900/80 dark:hover:border-indigo-800"
+                class="group items-center gap-3 rounded-xl border border-slate-200/80 bg-white p-2.5 transition hover:border-indigo-300 hover:shadow-2xs dark:border-gray-800 dark:bg-gray-900/80 dark:hover:border-indigo-800"
+                :class="index === hiddenMobileIndex ? 'hidden sm:flex' : 'flex'"
             >
                 <img
                     v-if="person.image_url || person.image_path"
