@@ -60,6 +60,7 @@ const props = defineProps<{
     settings: {
         enabled: boolean;
         answers_enabled: boolean;
+        votes_enabled: boolean;
         chat_enabled: boolean;
     };
     stats: {
@@ -76,6 +77,7 @@ const showItemsModal = ref(false);
 const showChatModal = ref(false);
 const runningQuestions = ref(false);
 const runningAnswers = ref(false);
+const runningVotes = ref(false);
 const runningChat = ref(false);
 const copiedSample = ref<string | null>(null);
 const selectedDripIds = ref<number[]>([]);
@@ -131,6 +133,7 @@ async function copySample(key: string, text: string) {
 const settingsForm = useForm({
     enabled: props.settings.enabled,
     answers_enabled: props.settings.answers_enabled,
+    votes_enabled: props.settings.votes_enabled,
     chat_enabled: props.settings.chat_enabled,
 });
 
@@ -242,6 +245,20 @@ function runAnswersNow() {
             preserveScroll: true,
             onFinish: () => {
                 runningAnswers.value = false;
+            },
+        },
+    );
+}
+
+function runVotesNow() {
+    runningVotes.value = true;
+    router.post(
+        '/admin/automation/run-votes',
+        {},
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                runningVotes.value = false;
             },
         },
     );
@@ -502,6 +519,16 @@ function statusBadgeClass(status: DripItem['status']) {
                     class="flex cursor-pointer items-center gap-2 text-sm font-medium"
                 >
                     <input
+                        v-model="settingsForm.votes_enabled"
+                        type="checkbox"
+                        class="h-4 w-4 rounded"
+                    />
+                    Forum votes enabled
+                </label>
+                <label
+                    class="flex cursor-pointer items-center gap-2 text-sm font-medium"
+                >
+                    <input
                         v-model="settingsForm.chat_enabled"
                         type="checkbox"
                         class="h-4 w-4 rounded"
@@ -532,6 +559,14 @@ function statusBadgeClass(status: DripItem['status']) {
                     @click="runAnswersNow"
                 >
                     {{ runningAnswers ? 'Running...' : 'Run Answers Now' }}
+                </button>
+                <button
+                    type="button"
+                    class="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                    :disabled="runningVotes"
+                    @click="runVotesNow"
+                >
+                    {{ runningVotes ? 'Running...' : 'Run Vote Now' }}
                 </button>
                 <button
                     type="button"

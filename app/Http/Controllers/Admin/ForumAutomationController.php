@@ -70,6 +70,7 @@ class ForumAutomationController extends Controller
             'settings' => [
                 'enabled' => filter_var(AppSetting::get('forum_drip_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
                 'answers_enabled' => filter_var(AppSetting::get('forum_answers_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
+                'votes_enabled' => filter_var(AppSetting::get('forum_votes_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
                 'chat_enabled' => filter_var(AppSetting::get('chat_drip_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
             ],
             'stats' => [
@@ -86,11 +87,13 @@ class ForumAutomationController extends Controller
         $validated = $request->validate([
             'enabled' => ['required', 'boolean'],
             'answers_enabled' => ['required', 'boolean'],
+            'votes_enabled' => ['required', 'boolean'],
             'chat_enabled' => ['required', 'boolean'],
         ]);
 
         AppSetting::set('forum_drip_enabled', $validated['enabled'] ? '1' : '0');
         AppSetting::set('forum_answers_enabled', $validated['answers_enabled'] ? '1' : '0');
+        AppSetting::set('forum_votes_enabled', $validated['votes_enabled'] ? '1' : '0');
         AppSetting::set('chat_drip_enabled', $validated['chat_enabled'] ? '1' : '0');
 
         return back()->with('success', 'Automation settings updated.');
@@ -243,6 +246,14 @@ class ForumAutomationController extends Controller
         $output = trim(Artisan::output());
 
         return back()->with('success', $output ?: 'Posted forum answers.');
+    }
+
+    public function runVotesNow(): RedirectResponse
+    {
+        Artisan::call('forum:post-votes', ['--force' => true]);
+        $output = trim(Artisan::output());
+
+        return back()->with('success', $output ?: 'Cast forum vote.');
     }
 
     public function destroyAnswerItem(Request $request, ?ForumAnswerDripItem $item = null): RedirectResponse

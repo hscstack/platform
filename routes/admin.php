@@ -131,6 +131,7 @@ Route::middleware('permission:manage forum automation')->group(function () {
     Route::delete('/automation/items/{item?}', [ForumAutomationController::class, 'destroyDripItem'])->name('automation.items.destroy');
     Route::post('/automation/run-questions', [ForumAutomationController::class, 'runQuestionsNow'])->name('automation.run-questions');
     Route::post('/automation/run-answers', [ForumAutomationController::class, 'runAnswersNow'])->name('automation.run-answers');
+    Route::post('/automation/run-votes', [ForumAutomationController::class, 'runVotesNow'])->name('automation.run-votes');
     Route::delete('/automation/answers/{item?}', [ForumAutomationController::class, 'destroyAnswerItem'])->name('automation.answers.destroy');
     Route::post('/automation/chat', [ForumAutomationController::class, 'storeChatItems'])->name('automation.chat.store');
     Route::delete('/automation/chat/{item?}', [ForumAutomationController::class, 'destroyChatItem'])->name('automation.chat.destroy');

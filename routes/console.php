@@ -37,7 +37,12 @@ Schedule::command('forum:post-answers')
     ->everyFifteenMinutes()
     ->withoutOverlapping();
 
-// 6. Process queued global chat drip messages every 5 minutes (with random 5–15 min gaps)
+// 6. Cast 1 random vote (mostly upvote) on an approved forum post every 20 minutes
+Schedule::command('forum:post-votes')
+    ->everyTwentyMinutes()
+    ->withoutOverlapping();
+
+// 7. Process queued global chat drip messages every 5 minutes
 Schedule::command('chat:process-drip')
     ->everyFiveMinutes()
     ->withoutOverlapping();
