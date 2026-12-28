@@ -718,14 +718,6 @@ const loadMore = async () => {
                     class="px-2 pt-1 text-[11px] leading-relaxed text-slate-400 dark:text-gray-500"
                 >
                     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <Link href="/privacy-policy" class="hover:underline"
-                            >গোপনীয়তা</Link
-                        >
-                        <span>·</span>
-                        <Link href="/terms-service" class="hover:underline"
-                            >নীতিমালা</Link
-                        >
-                        <span>·</span>
                         <Link href="/content-policy" class="hover:underline"
                             >কনটেন্ট পলিসি</Link
                         >

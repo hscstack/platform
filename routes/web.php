@@ -152,6 +152,7 @@ Route::middleware('throttle:60,1')->group(function () {
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::permanentRedirect('/projects', '/products');
 
+    Route::inertia('/about', 'platform/About')->name('about');
     Route::get('/contributors', [HomeController::class, 'aboutUs'])->name('contributors');
     Route::redirect('/about-us', '/contributors', 301);
 

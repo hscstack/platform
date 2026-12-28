@@ -4,11 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AppSetting;
+use App\Models\Chapter;
+use App\Models\ChapterCompletion;
 use App\Models\ChatDripItem;
+use App\Models\DailyStudyLog;
 use App\Models\ForumAnswerDripItem;
 use App\Models\ForumDripItem;
 use App\Models\Subject;
 use App\Models\User;
+use App\Models\UserAppreciation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -112,15 +116,18 @@ class AutomationController extends Controller
             return back()->withErrors(['users_json' => 'Please provide a valid non-empty JSON array of users.']);
         }
 
-        // Store uploaded avatars on the default filesystem disk (local / s3)
-        $avatarPaths = [];
-        if ($request->hasFile('avatars')) {
-            foreach ($request->file('avatars') as $file) {
-                $avatarPaths[] = $file->store('users/profile-images');
-            }
+        // Prepare uploaded avatar files (shuffled, assigned round-robin with no repeats while available)
+        $avatarFiles = $request->hasFile('avatars') ? $request->file('avatars') : [];
+        if (! empty($avatarFiles)) {
+            shuffle($avatarFiles);
         }
+        $avatarIndex = 0;
 
+        $chapterPoolCache = [];
+        $createdUserIds = [];
+        $now = now();
         $created = 0;
+
         foreach ($decoded as $entry) {
             if (! is_array($entry) || empty($entry['name']) || empty($entry['username'])) {
                 continue;
@@ -136,25 +143,117 @@ class AutomationController extends Controller
                 continue;
             }
 
-            $imagePath = ! empty($avatarPaths)
-                ? $avatarPaths[array_rand($avatarPaths)]
+            $imagePath = ! empty($avatarFiles)
+                ? $avatarFiles[$avatarIndex++ % count($avatarFiles)]->store('users/profile-images')
                 : null;
 
-            User::create([
+            $curriculum = $entry['curriculum'] ?? 'hsc';
+            $group = $entry['group'] ?? 'science';
+
+            $privacyRoll = random_int(1, 100);
+            $activityPrivacy = $entry['activity_privacy'] ?? match (true) {
+                $privacyRoll <= 15 => 'private',
+                $privacyRoll <= 35 => 'appreciators_only',
+                default => 'public',
+            };
+
+            $user = User::create([
                 'name' => $name,
                 'username' => $username,
                 'email' => $email,
                 'password' => Hash::make(Str::random(32)),
-                'email_verified_at' => now(),
+                'email_verified_at' => $now,
                 'is_seed_account' => true,
-                'curriculum' => $entry['curriculum'] ?? 'hsc',
-                'group' => $entry['group'] ?? 'science',
+                'curriculum' => $curriculum,
+                'group' => $group,
                 'batch' => $entry['batch'] ?? null,
                 'institution' => $entry['institution'] ?? null,
+                'activity_privacy' => $activityPrivacy,
                 'image_path' => $imagePath,
+                'last_active_at' => $now->copy()->subMinutes(random_int(5, 1440)),
             ]);
 
+            // Seed realistic syllabus progress (15%–50% of matching chapters)
+            $poolKey = "{$curriculum}:{$group}";
+            if (! isset($chapterPoolCache[$poolKey])) {
+                $chapterPoolCache[$poolKey] = Chapter::query()
+                    ->whereHas('subject', function ($q) use ($curriculum, $group) {
+                        $q->where('course', $curriculum)
+                            ->where(function ($sub) use ($group) {
+                                $sub->where('group', $group)
+                                    ->orWhere('group', 'common')
+                                    ->orWhereNull('group');
+                            });
+                    })
+                    ->pluck('id')
+                    ->all();
+            }
+
+            $chapterIds = $chapterPoolCache[$poolKey];
+            if (! empty($chapterIds)) {
+                $minCount = max(1, (int) floor(count($chapterIds) * 0.15));
+                $maxCount = max($minCount, (int) floor(count($chapterIds) * 0.50));
+                $pickCount = min(count($chapterIds), random_int($minCount, $maxCount));
+
+                $shuffled = $chapterIds;
+                shuffle($shuffled);
+                $completionRows = [];
+                foreach (array_slice($shuffled, 0, $pickCount) as $chapterId) {
+                    $completionRows[] = [
+                        'user_id' => $user->id,
+                        'chapter_id' => $chapterId,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
+                }
+                ChapterCompletion::insert($completionRows);
+            }
+
+            // Seed moderate daily study logs over the past 21 days (30–180 min on ~50% of days)
+            $studyRows = [];
+            for ($daysAgo = 0; $daysAgo < 21; $daysAgo++) {
+                if (random_int(1, 100) > 50) {
+                    continue;
+                }
+                $studyRows[] = [
+                    'user_id' => $user->id,
+                    'study_date' => $now->copy()->subDays($daysAgo)->toDateString(),
+                    'total_seconds' => random_int(1800, 10800),
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+            if (! empty($studyRows)) {
+                DailyStudyLog::insert($studyRows);
+            }
+
+            $createdUserIds[] = $user->id;
             $created++;
+        }
+
+        // Randomly appreciate a few other users (seed + real) so profiles look naturally connected
+        if (! empty($createdUserIds)) {
+            $targetPool = User::query()->pluck('id')->all();
+            $appreciationRows = [];
+            foreach ($createdUserIds as $seedId) {
+                $candidates = array_values(array_diff($targetPool, [$seedId]));
+                if (empty($candidates)) {
+                    continue;
+                }
+                shuffle($candidates);
+                $pickCount = min(count($candidates), random_int(2, 6));
+                foreach (array_slice($candidates, 0, $pickCount) as $targetId) {
+                    $appreciationRows[] = [
+                        'user_id' => $targetId,
+                        'appreciator_id' => $seedId,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
+                }
+            }
+            if (! empty($appreciationRows)) {
+                UserAppreciation::insertOrIgnore($appreciationRows);
+            }
         }
 
         return back()->with('success', "Created {$created} seed account(s).");

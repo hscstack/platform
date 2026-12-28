@@ -69,6 +69,7 @@ class PostForumAnswers extends Command
 
         $post->increment('answers_count');
         $item->delete();
+        User::where('id', $authorId)->update(['last_active_at' => now()]);
 
         $this->info('Posted 1 forum answer.');
 

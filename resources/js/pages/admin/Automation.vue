@@ -1008,7 +1008,10 @@ function runChatNow() {
             max-width="xl"
             @close="showUsersModal = false"
         >
-            <form class="space-y-4" @submit.prevent="submitFakeUsers">
+            <form
+                class="space-y-4 p-4 sm:p-6"
+                @submit.prevent="submitFakeUsers"
+            >
                 <div>
                     <div class="flex items-center justify-between">
                         <label class="block text-sm font-medium"
@@ -1048,7 +1051,7 @@ function runChatNow() {
                         type="file"
                         multiple
                         accept="image/*"
-                        class="mt-1 block w-full text-xs"
+                        class="mt-1.5 block w-full cursor-pointer rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-600 file:mr-3 file:cursor-pointer file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:file:bg-indigo-500/10 dark:file:text-indigo-400 dark:hover:file:bg-indigo-500/20"
                         @change="onAvatarFilesChange"
                     />
                     <p
@@ -1090,7 +1093,10 @@ function runChatNow() {
             max-width="xl"
             @close="showChatModal = false"
         >
-            <form class="space-y-4" @submit.prevent="submitChatItems">
+            <form
+                class="space-y-4 p-4 sm:p-6"
+                @submit.prevent="submitChatItems"
+            >
                 <div>
                     <div class="flex items-center justify-between">
                         <label class="block text-sm font-medium"
@@ -1149,7 +1155,10 @@ function runChatNow() {
             max-width="xl"
             @close="showItemsModal = false"
         >
-            <form class="space-y-4" @submit.prevent="submitDripItems">
+            <form
+                class="space-y-4 p-4 sm:p-6"
+                @submit.prevent="submitDripItems"
+            >
                 <div>
                     <div class="flex items-center justify-between">
                         <label class="block text-sm font-medium"
