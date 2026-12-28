@@ -10,6 +10,7 @@ import {
     Heart,
     Instagram,
     LifeBuoy,
+    Info,
 } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
 </script>
@@ -82,6 +83,17 @@ import AppLogo from './AppLogo.vue';
                                         class="h-4 w-4 text-indigo-500 dark:text-indigo-400"
                                     />
                                     <span>User Guide</span>
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/about"
+                                    class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition-colors duration-150 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400"
+                                >
+                                    <Info
+                                        class="h-4 w-4 text-indigo-500 dark:text-indigo-400"
+                                    />
+                                    <span>About HSCStack</span>
                                 </Link>
                             </li>
                             <li>

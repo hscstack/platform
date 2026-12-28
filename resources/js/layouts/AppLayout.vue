@@ -43,6 +43,7 @@ const STATIC_FOOTER_COMPONENTS = new Set([
     'Support',
     'SupportMyTickets',
     'ContributorGuide',
+    'platform/About',
     'platform/AboutUs',
     'platform/JoinTeam',
     'legal/PrivacyPolicy',
