@@ -150,6 +150,13 @@ class AutomationController extends Controller
             $curriculum = $entry['curriculum'] ?? 'hsc';
             $group = $entry['group'] ?? 'science';
 
+            $privacyRoll = random_int(1, 100);
+            $activityPrivacy = $entry['activity_privacy'] ?? match (true) {
+                $privacyRoll <= 15 => 'private',
+                $privacyRoll <= 35 => 'appreciators_only',
+                default => 'public',
+            };
+
             $user = User::create([
                 'name' => $name,
                 'username' => $username,
@@ -161,6 +168,7 @@ class AutomationController extends Controller
                 'group' => $group,
                 'batch' => $entry['batch'] ?? null,
                 'institution' => $entry['institution'] ?? null,
+                'activity_privacy' => $activityPrivacy,
                 'image_path' => $imagePath,
                 'last_active_at' => $now->copy()->subMinutes(random_int(5, 1440)),
             ]);
