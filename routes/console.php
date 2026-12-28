@@ -27,22 +27,26 @@ Schedule::command('seo:sitemap')
     ->dailyAt('01:00')
     ->withoutOverlapping();
 
-// 4. Post queued forum questions hourly
+// 4. Post queued forum questions every 2 hours (9 AM – 11 PM)
 Schedule::command('forum:post-questions')
-    ->hourly()
+    ->everyTwoHours()
+    ->between('09:00', '23:00')
     ->withoutOverlapping();
 
-// 5. Post due queued forum answers every 15 minutes
+// 5. Post 1 random queued forum answer every hour (9 AM – 11 PM)
 Schedule::command('forum:post-answers')
-    ->everyFifteenMinutes()
+    ->hourly()
+    ->between('09:00', '23:00')
     ->withoutOverlapping();
 
-// 6. Cast 1 random vote (mostly upvote) on an approved forum post every 20 minutes
+// 6. Cast 1 random vote (mostly upvote) on an approved forum post every 45 minutes (9 AM – 11 PM)
 Schedule::command('forum:post-votes')
-    ->everyTwentyMinutes()
+    ->cron('*/45 * * * *')
+    ->between('09:00', '23:00')
     ->withoutOverlapping();
 
-// 7. Process queued global chat drip messages every 5 minutes
+// 7. Process queued global chat drip messages every 5 minutes (9 AM – 11 PM)
 Schedule::command('chat:process-drip')
     ->everyFiveMinutes()
+    ->between('09:00', '23:00')
     ->withoutOverlapping();
