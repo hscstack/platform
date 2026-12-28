@@ -13,6 +13,7 @@ use App\Notifications\ChatReportNotification;
 use App\Notifications\UserMentionNotification;
 use App\Services\ChatProfanityFilter;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -97,6 +98,30 @@ class ChatController extends Controller
 
         $channelName = app()->environment('production') ? 'global-chat' : app()->environment().'.global-chat';
 
+        $seedOnlineMembers = [];
+        $nowDhaka = now('Asia/Dhaka');
+        if (
+            filter_var(AppSetting::get('chat_drip_enabled', '1'), FILTER_VALIDATE_BOOLEAN)
+            && $nowDhaka->betweenIncluded($nowDhaka->copy()->setTime(9, 0), $nowDhaka->copy()->setTime(23, 0))
+        ) {
+            $seedOnlineMembers = Cache::remember('chat:seed_online_members', now()->addMinutes(10), function () {
+                return User::query()
+                    ->where('is_seed_account', true)
+                    ->inRandomOrder()
+                    ->limit(random_int(4, 8))
+                    ->get(['id', 'name', 'username', 'image_path', 'is_verified'])
+                    ->map(fn (User $u) => [
+                        'id' => $u->id,
+                        'name' => $u->name,
+                        'username' => $u->username,
+                        'image_url' => $u->image_url,
+                        'is_verified' => (bool) $u->is_verified,
+                    ])
+                    ->values()
+                    ->all();
+            });
+        }
+
         if (! $request->wantsJson() && ! $request->is('api/*')) {
             return Inertia::render('Chat/Index', [
                 'chatState' => [
@@ -110,6 +135,7 @@ class ChatController extends Controller
                     'can_delete' => (bool) $user?->can('manage chat'),
                     'reaction_emojis' => $allowedEmojis,
                     'messages' => $messages,
+                    'seed_online_members' => $seedOnlineMembers,
                     'channel_name' => $channelName,
                     'pusher_key' => config('broadcasting.connections.pusher.key'),
                     'pusher_cluster' => config('broadcasting.connections.pusher.options.cluster', 'ap2'),

@@ -92,6 +92,7 @@ const props = defineProps<{
         can_delete: boolean;
         reaction_emojis?: string[];
         messages: ChatMessageItem[];
+        seed_online_members?: PresenceMember[];
         channel_name?: string;
         pusher_key?: string;
         pusher_cluster?: string;
@@ -131,9 +132,17 @@ export interface PresenceMember {
 const isPresenceSubscribed = ref(false);
 const presenceMembers = ref<Map<number, PresenceMember>>(new Map());
 const showActiveUsersModal = ref(false);
-const activeMembersList = computed(() =>
-    Array.from(presenceMembers.value.values()),
-);
+const activeMembersList = computed(() => {
+    const merged = new Map<number, PresenceMember>(presenceMembers.value);
+
+    for (const member of props.chatState.seed_online_members ?? []) {
+        if (!merged.has(member.id)) {
+            merged.set(member.id, member);
+        }
+    }
+
+    return Array.from(merged.values());
+});
 
 const typingUsersList = computed(() => Array.from(typingUsers.value.values()));
 
@@ -1621,7 +1630,7 @@ onUnmounted(() => {
                         Global Chat
                     </h1>
                     <button
-                        v-if="activeUsersCount > 0"
+                        v-if="activeMembersList.length > 0"
                         type="button"
                         @click="showActiveUsersModal = true"
                         class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50/80 px-2.5 py-1 text-xs font-semibold text-emerald-700 shadow-2xs transition select-none hover:bg-emerald-100/90 active:scale-95 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/70"
@@ -1635,7 +1644,7 @@ onUnmounted(() => {
                                 class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"
                             ></span>
                         </span>
-                        <span>{{ activeUsersCount }} active</span>
+                        <span>{{ activeMembersList.length }} active</span>
                     </button>
                 </div>
                 <p

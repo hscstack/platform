@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AutomationController;
 use App\Http\Controllers\Admin\ChatSettingsController;
 use App\Http\Controllers\Admin\CurriculumController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -117,4 +118,21 @@ Route::middleware('permission:manage forums')->group(function () {
 
     Route::get('/forums/settings', [AdminForumController::class, 'settings'])->name('forums.settings.edit');
     Route::post('/forums/settings', [AdminForumController::class, 'updateSettings'])->name('forums.settings.update');
+});
+
+Route::middleware('permission:forum automation')->group(function () {
+    Route::get('/automation/{tab?}', [AutomationController::class, 'index'])
+        ->whereIn('tab', ['queue', 'answers', 'chat', 'users'])
+        ->name('automation.index');
+    Route::post('/automation/settings', [AutomationController::class, 'updateSettings'])->name('automation.settings');
+    Route::post('/automation/seed-accounts', [AutomationController::class, 'storeSeedAccounts'])->name('automation.seed-accounts.store');
+    Route::delete('/automation/seed-accounts/{user?}', [AutomationController::class, 'destroySeedAccount'])->name('automation.seed-accounts.destroy');
+    Route::post('/automation/items', [AutomationController::class, 'storeDripItems'])->name('automation.items.store');
+    Route::delete('/automation/items/{item?}', [AutomationController::class, 'destroyDripItem'])->name('automation.items.destroy');
+    Route::post('/automation/run/{type}', [AutomationController::class, 'runNow'])
+        ->whereIn('type', ['questions', 'answers', 'votes', 'chat'])
+        ->name('automation.run');
+    Route::delete('/automation/answers/{item?}', [AutomationController::class, 'destroyAnswerItem'])->name('automation.answers.destroy');
+    Route::post('/automation/chat', [AutomationController::class, 'storeChatItems'])->name('automation.chat.store');
+    Route::delete('/automation/chat/{item?}', [AutomationController::class, 'destroyChatItem'])->name('automation.chat.destroy');
 });
