@@ -38,12 +38,12 @@ class PostForumVotes extends Command
             return self::SUCCESS;
         }
 
-        // Weighted pick: 40% forum post, 35% forum answer, 25% note/resource
+        // Weighted pick: 50% forum post, 35% note/resource, 15% forum answer
         $roll = random_int(1, 100);
         $order = match (true) {
-            $roll <= 40 => ['post', 'answer', 'resource'],
-            $roll <= 75 => ['answer', 'post', 'resource'],
-            default => ['resource', 'post', 'answer'],
+            $roll <= 50 => ['post', 'resource', 'answer'],
+            $roll <= 85 => ['resource', 'post', 'answer'],
+            default => ['answer', 'post', 'resource'],
         };
 
         foreach ($order as $targetType) {
