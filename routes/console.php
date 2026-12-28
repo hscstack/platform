@@ -26,3 +26,18 @@ Schedule::command('backup:drive')
 Schedule::command('seo:sitemap')
     ->dailyAt('01:00')
     ->withoutOverlapping();
+
+// 4. Post queued forum questions hourly
+Schedule::command('forum:post-questions')
+    ->hourly()
+    ->withoutOverlapping();
+
+// 5. Post due queued forum answers every 15 minutes
+Schedule::command('forum:post-answers')
+    ->everyFifteenMinutes()
+    ->withoutOverlapping();
+
+// 6. Process queued global chat drip messages every 5 minutes (with random 5–15 min gaps)
+Schedule::command('chat:process-drip')
+    ->everyFiveMinutes()
+    ->withoutOverlapping();
