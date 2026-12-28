@@ -20,10 +20,10 @@ use Inertia\Response;
 
 class ForumAutomationController extends Controller
 {
-    public function index(): Response
+    public function index(string $tab = 'queue'): Response
     {
-        $fakeUsers = User::query()
-            ->where('is_fake_user', true)
+        $seedAccounts = User::query()
+            ->where('is_seed_account', true)
             ->latest()
             ->get(['id', 'name', 'username', 'email', 'curriculum', 'institution', 'image_path', 'created_at']);
 
@@ -60,8 +60,9 @@ class ForumAutomationController extends Controller
                 ->all();
         });
 
-        return Inertia::render('admin/forums/Automation', [
-            'fakeUsers' => $fakeUsers,
+        return Inertia::render('admin/Automation', [
+            'activeTab' => $tab,
+            'seedAccounts' => $seedAccounts,
             'dripItems' => $dripItems,
             'answerItems' => $answerItems,
             'chatItems' => $chatItems,
@@ -72,7 +73,7 @@ class ForumAutomationController extends Controller
                 'chat_enabled' => filter_var(AppSetting::get('chat_drip_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
             ],
             'stats' => [
-                'fake_users_count' => $fakeUsers->count(),
+                'seed_accounts_count' => $seedAccounts->count(),
                 'pending_count' => $dripItems->count(),
                 'answers_queue_count' => $answerItems->count(),
                 'chat_pending_count' => $chatItems->count(),
@@ -95,7 +96,7 @@ class ForumAutomationController extends Controller
         return back()->with('success', 'Automation settings updated.');
     }
 
-    public function storeFakeUsers(Request $request): RedirectResponse
+    public function storeSeedAccounts(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'users_json' => ['required', 'string'],
@@ -126,7 +127,7 @@ class ForumAutomationController extends Controller
             $username = trim($entry['username']);
             $email = ! empty($entry['email'])
                 ? trim($entry['email'])
-                : Str::slug($username, '.').'@fake.local';
+                : Str::slug($username, '.').'@seed.local';
 
             if (User::where('email', $email)->orWhere('username', $username)->exists()) {
                 continue;
@@ -142,7 +143,7 @@ class ForumAutomationController extends Controller
                 'email' => $email,
                 'password' => Hash::make(Str::random(32)),
                 'email_verified_at' => now(),
-                'is_fake_user' => true,
+                'is_seed_account' => true,
                 'curriculum' => $entry['curriculum'] ?? 'hsc',
                 'group' => $entry['group'] ?? 'science',
                 'batch' => $entry['batch'] ?? null,
@@ -153,24 +154,24 @@ class ForumAutomationController extends Controller
             $created++;
         }
 
-        return back()->with('success', "Created {$created} fake user(s).");
+        return back()->with('success', "Created {$created} seed account(s).");
     }
 
-    public function destroyFakeUser(Request $request, ?User $user = null): RedirectResponse
+    public function destroySeedAccount(Request $request, ?User $user = null): RedirectResponse
     {
         $ids = $request->input('ids', $user ? [$user->id] : []);
         $ids = array_filter((array) $ids);
 
         if (empty($ids)) {
-            return back()->withErrors(['ids' => 'No fake users selected.']);
+            return back()->withErrors(['ids' => 'No seed accounts selected.']);
         }
 
         $deleted = User::query()
-            ->where('is_fake_user', true)
+            ->where('is_seed_account', true)
             ->whereIn('id', $ids)
             ->delete();
 
-        return back()->with('success', "Deleted {$deleted} fake user(s).");
+        return back()->with('success', "Deleted {$deleted} seed account(s).");
     }
 
     public function storeDripItems(Request $request): RedirectResponse
@@ -269,23 +270,23 @@ class ForumAutomationController extends Controller
             return back()->withErrors(['messages_json' => 'Please provide a valid non-empty JSON array of messages.']);
         }
 
-        $fakeUserIds = User::query()
-            ->where('is_fake_user', true)
+        $seedAccountIds = User::query()
+            ->where('is_seed_account', true)
             ->orderBy('id')
             ->pluck('id')
             ->all();
 
-        $resolveFakeUser = function (mixed $userIndex) use ($fakeUserIds): ?int {
-            if (empty($fakeUserIds)) {
+        $resolveFakeUser = function (mixed $userIndex) use ($seedAccountIds): ?int {
+            if (empty($seedAccountIds)) {
                 return null;
             }
             if (is_numeric($userIndex)) {
-                $idx = max(0, (int) $userIndex - 1) % count($fakeUserIds);
+                $idx = max(0, (int) $userIndex - 1) % count($seedAccountIds);
 
-                return $fakeUserIds[$idx];
+                return $seedAccountIds[$idx];
             }
 
-            return $fakeUserIds[array_rand($fakeUserIds)];
+            return $seedAccountIds[array_rand($seedAccountIds)];
         };
 
         $created = 0;

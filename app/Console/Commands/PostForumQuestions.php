@@ -14,7 +14,7 @@ class PostForumQuestions extends Command
 {
     protected $signature = 'forum:post-questions {--force : Run even if forum automation is paused}';
 
-    protected $description = 'Post queued forum questions using fake users and schedule their answers.';
+    protected $description = 'Post queued forum questions using seed accounts and schedule their answers.';
 
     public function handle(): int
     {
@@ -26,13 +26,13 @@ class PostForumQuestions extends Command
             return self::SUCCESS;
         }
 
-        $fakeUserIds = User::query()
-            ->where('is_fake_user', true)
+        $seedAccountIds = User::query()
+            ->where('is_seed_account', true)
             ->pluck('id')
             ->all();
 
-        if (empty($fakeUserIds)) {
-            $this->warn('No fake users found. Create fake users first.');
+        if (empty($seedAccountIds)) {
+            $this->warn('No seed accounts found. Create seed accounts first.');
 
             return self::SUCCESS;
         }
@@ -45,7 +45,7 @@ class PostForumQuestions extends Command
             return self::SUCCESS;
         }
 
-        $authorId = $fakeUserIds[array_rand($fakeUserIds)];
+        $authorId = $seedAccountIds[array_rand($seedAccountIds)];
         $baseSlug = Str::slug(Str::words($item->body, 8, '')) ?: 'post';
         $slug = "{$baseSlug}-".Str::lower(Str::random(5));
 

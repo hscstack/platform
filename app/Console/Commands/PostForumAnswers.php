@@ -13,7 +13,7 @@ class PostForumAnswers extends Command
 {
     protected $signature = 'forum:post-answers {--force : Run even if answer automation is paused}';
 
-    protected $description = 'Post 1 random queued forum answer using a fake user and delete it from the queue.';
+    protected $description = 'Post 1 random queued forum answer using a seed account and delete it from the queue.';
 
     public function handle(): int
     {
@@ -25,13 +25,13 @@ class PostForumAnswers extends Command
             return self::SUCCESS;
         }
 
-        $fakeUserIds = User::query()
-            ->where('is_fake_user', true)
+        $seedAccountIds = User::query()
+            ->where('is_seed_account', true)
             ->pluck('id')
             ->all();
 
-        if (empty($fakeUserIds)) {
-            $this->warn('No fake users found. Create fake users first.');
+        if (empty($seedAccountIds)) {
+            $this->warn('No seed accounts found. Create seed accounts first.');
 
             return self::SUCCESS;
         }
@@ -54,8 +54,8 @@ class PostForumAnswers extends Command
 
         $existingAuthorIds = ForumAnswer::where('forum_post_id', $post->id)->pluck('user_id')->all();
         $excludeIds = array_unique(array_merge([$post->user_id], $existingAuthorIds));
-        $available = array_values(array_diff($fakeUserIds, $excludeIds));
-        $pool = ! empty($available) ? $available : $fakeUserIds;
+        $available = array_values(array_diff($seedAccountIds, $excludeIds));
+        $pool = ! empty($available) ? $available : $seedAccountIds;
         $authorId = $pool[array_rand($pool)];
 
         ForumAnswer::create([

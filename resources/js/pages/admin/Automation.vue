@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
 interface FakeUser {
@@ -46,7 +46,8 @@ interface AnswerDripItem {
 }
 
 const props = defineProps<{
-    fakeUsers: FakeUser[];
+    activeTab: 'queue' | 'answers' | 'chat' | 'users';
+    seedAccounts: FakeUser[];
     dripItems: DripItem[];
     answerItems: AnswerDripItem[];
     chatItems: ChatDripItem[];
@@ -62,14 +63,14 @@ const props = defineProps<{
         chat_enabled: boolean;
     };
     stats: {
-        fake_users_count: number;
+        seed_accounts_count: number;
         pending_count: number;
         answers_queue_count: number;
         chat_pending_count: number;
     };
 }>();
 
-const activeTab = ref<'queue' | 'answers' | 'chat' | 'users'>('queue');
+const activeTab = computed(() => props.activeTab || 'queue');
 const showUsersModal = ref(false);
 const showItemsModal = ref(false);
 const showChatModal = ref(false);
@@ -95,7 +96,9 @@ function toggleSelectAll(
     } else if (type === 'chat') {
         selectedChatIds.value = checked ? props.chatItems.map((i) => i.id) : [];
     } else {
-        selectedUserIds.value = checked ? props.fakeUsers.map((u) => u.id) : [];
+        selectedUserIds.value = checked
+            ? props.seedAccounts.map((u) => u.id)
+            : [];
     }
 }
 
@@ -105,8 +108,8 @@ async function copySample(key: string, text: string) {
         copiedSample.value = key;
         setTimeout(() => {
             if (copiedSample.value === key) {
-copiedSample.value = null;
-}
+                copiedSample.value = null;
+            }
         }, 1500);
     } catch {
         // Fallback if clipboard API is unavailable
@@ -119,8 +122,8 @@ copiedSample.value = null;
         copiedSample.value = key;
         setTimeout(() => {
             if (copiedSample.value === key) {
-copiedSample.value = null;
-}
+                copiedSample.value = null;
+            }
         }, 1500);
     }
 }
@@ -157,7 +160,7 @@ const sampleChatPrompt = `Generate a valid JSON array of global chat messages fo
 
 Schema rules:
 - Each item is an object with:
-  - "user" (integer, REQUIRED): 1-based index of the fake account (1 = 1st account, 2 = 2nd account, 3 = 3rd account, etc.). Reusing the same number posts from the SAME account.
+  - "user" (integer, REQUIRED): 1-based index of the seed account (1 = 1st account, 2 = 2nd account, 3 = 3rd account, etc.). Reusing the same number posts from the SAME account.
   - "message" (string, REQUIRED): A single short, natural chat message.
 Note: Messages are posted in order every 5–15 minutes automatically.
 
@@ -225,7 +228,7 @@ ${sampleItemsJson}`;
 });
 
 function saveSettings() {
-    settingsForm.post('/admin/forums/automation/settings', {
+    settingsForm.post('/admin/automation/settings', {
         preserveScroll: true,
     });
 }
@@ -233,7 +236,7 @@ function saveSettings() {
 function runAnswersNow() {
     runningAnswers.value = true;
     router.post(
-        '/admin/forums/automation/run-answers',
+        '/admin/automation/run-answers',
         {},
         {
             preserveScroll: true,
@@ -248,10 +251,10 @@ function deleteAnswerItem(ids: number | number[]) {
     const list = Array.isArray(ids) ? ids : [ids];
 
     if (!list.length || !confirm(`Delete ${list.length} queued answer(s)?`)) {
-return;
-}
+        return;
+    }
 
-    router.delete('/admin/forums/automation/answers', {
+    router.delete('/admin/automation/answers', {
         data: { ids: list },
         preserveScroll: true,
         onSuccess: () => {
@@ -263,7 +266,7 @@ return;
 function runQuestionsNow() {
     runningQuestions.value = true;
     router.post(
-        '/admin/forums/automation/run-questions',
+        '/admin/automation/run-questions',
         {},
         {
             preserveScroll: true,
@@ -280,7 +283,7 @@ function onAvatarFilesChange(event: Event) {
 }
 
 function submitFakeUsers() {
-    usersForm.post('/admin/forums/automation/fake-users', {
+    usersForm.post('/admin/automation/seed-accounts', {
         forceFormData: true,
         preserveScroll: true,
         onSuccess: () => {
@@ -291,7 +294,7 @@ function submitFakeUsers() {
 }
 
 function submitDripItems() {
-    itemsForm.post('/admin/forums/automation/items', {
+    itemsForm.post('/admin/automation/items', {
         preserveScroll: true,
         onSuccess: () => {
             showItemsModal.value = false;
@@ -303,11 +306,11 @@ function submitDripItems() {
 function deleteFakeUser(ids: number | number[]) {
     const list = Array.isArray(ids) ? ids : [ids];
 
-    if (!list.length || !confirm(`Delete ${list.length} fake user(s)?`)) {
-return;
-}
+    if (!list.length || !confirm(`Delete ${list.length} seed account(s)?`)) {
+        return;
+    }
 
-    router.delete('/admin/forums/automation/fake-users', {
+    router.delete('/admin/automation/seed-accounts', {
         data: { ids: list },
         preserveScroll: true,
         onSuccess: () => {
@@ -320,10 +323,10 @@ function deleteDripItem(ids: number | number[]) {
     const list = Array.isArray(ids) ? ids : [ids];
 
     if (!list.length || !confirm(`Delete ${list.length} queued item(s)?`)) {
-return;
-}
+        return;
+    }
 
-    router.delete('/admin/forums/automation/items', {
+    router.delete('/admin/automation/items', {
         data: { ids: list },
         preserveScroll: true,
         onSuccess: () => {
@@ -333,7 +336,7 @@ return;
 }
 
 function submitChatItems() {
-    chatForm.post('/admin/forums/automation/chat', {
+    chatForm.post('/admin/automation/chat', {
         preserveScroll: true,
         onSuccess: () => {
             showChatModal.value = false;
@@ -349,10 +352,10 @@ function deleteChatItem(ids: number | number[]) {
         !list.length ||
         !confirm(`Delete ${list.length} queued chat message(s)?`)
     ) {
-return;
-}
+        return;
+    }
 
-    router.delete('/admin/forums/automation/chat', {
+    router.delete('/admin/automation/chat', {
         data: { ids: list },
         preserveScroll: true,
         onSuccess: () => {
@@ -364,7 +367,7 @@ return;
 function runChatNow() {
     runningChat.value = true;
     router.post(
-        '/admin/forums/automation/chat/run-now',
+        '/admin/automation/chat/run-now',
         {},
         {
             preserveScroll: true,
@@ -377,12 +380,12 @@ function runChatNow() {
 
 function statusBadgeClass(status: DripItem['status']) {
     if (status === 'completed') {
-return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
-}
+        return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+    }
 
     if (status === 'posted') {
-return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
-}
+        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
+    }
 
     return 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
 }
@@ -395,22 +398,22 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
         <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight">Automation</h1>
-                <p class="text-sm text-gray-500">
-                    Manage fake student accounts, queued forum Q&amp;As, and
-                    global chat drip messages.
+                <p class="text-sm text-slate-500 dark:text-gray-400">
+                    Manage seed accounts, queued forum Q&amp;As, and global chat
+                    drip messages.
                 </p>
             </div>
             <div class="flex items-center gap-2">
                 <button
                     type="button"
-                    class="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-gray-50"
+                    class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
                     @click="showUsersModal = true"
                 >
-                    + Bulk Fake Users
+                    + Bulk Seed Accounts
                 </button>
                 <button
                     type="button"
-                    class="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-gray-50"
+                    class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
                     @click="showChatModal = true"
                 >
                     + Bulk Chat Messages
@@ -427,26 +430,42 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
 
         <!-- Stats -->
         <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <div class="rounded-xl border bg-white p-4 dark:bg-gray-900">
-                <div class="text-xs text-gray-500">Fake Users</div>
+            <div
+                class="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs dark:border-gray-800 dark:bg-gray-900"
+            >
+                <div class="text-xs text-slate-500 dark:text-gray-400">
+                    Seed Accounts
+                </div>
                 <div class="mt-1 text-2xl font-bold">
-                    {{ stats.fake_users_count }}
+                    {{ stats.seed_accounts_count }}
                 </div>
             </div>
-            <div class="rounded-xl border bg-white p-4 dark:bg-gray-900">
-                <div class="text-xs text-gray-500">Forum Queue</div>
+            <div
+                class="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs dark:border-gray-800 dark:bg-gray-900"
+            >
+                <div class="text-xs text-slate-500 dark:text-gray-400">
+                    Forum Queue
+                </div>
                 <div class="mt-1 text-2xl font-bold text-amber-600">
                     {{ stats.pending_count }}
                 </div>
             </div>
-            <div class="rounded-xl border bg-white p-4 dark:bg-gray-900">
-                <div class="text-xs text-gray-500">Answers Queue</div>
+            <div
+                class="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs dark:border-gray-800 dark:bg-gray-900"
+            >
+                <div class="text-xs text-slate-500 dark:text-gray-400">
+                    Answers Queue
+                </div>
                 <div class="mt-1 text-2xl font-bold text-blue-600">
                     {{ stats.answers_queue_count }}
                 </div>
             </div>
-            <div class="rounded-xl border bg-white p-4 dark:bg-gray-900">
-                <div class="text-xs text-gray-500">Chat Queue</div>
+            <div
+                class="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs dark:border-gray-800 dark:bg-gray-900"
+            >
+                <div class="text-xs text-slate-500 dark:text-gray-400">
+                    Chat Queue
+                </div>
                 <div class="mt-1 text-2xl font-bold text-indigo-600">
                     {{ stats.chat_pending_count }}
                 </div>
@@ -455,7 +474,7 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
 
         <!-- Hourly Settings -->
         <form
-            class="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-white p-4 dark:bg-gray-900"
+            class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs dark:border-gray-800 dark:bg-gray-900"
             @submit.prevent="saveSettings"
         >
             <div class="flex flex-wrap items-center gap-6">
@@ -493,14 +512,14 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
             <div class="flex items-center gap-2">
                 <button
                     type="submit"
-                    class="rounded-lg border px-3 py-1.5 text-sm font-medium hover:bg-gray-50"
+                    class="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
                     :disabled="settingsForm.processing"
                 >
                     Save Settings
                 </button>
                 <button
                     type="button"
-                    class="rounded-lg bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+                    class="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-200"
                     :disabled="runningQuestions"
                     @click="runQuestionsNow"
                 >
@@ -516,7 +535,7 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                 </button>
                 <button
                     type="button"
-                    class="rounded-lg border border-gray-900 px-3 py-1.5 text-sm font-medium hover:bg-gray-50 disabled:opacity-50"
+                    class="rounded-lg border border-slate-900 px-3 py-1.5 text-sm font-medium text-slate-900 hover:bg-slate-50 disabled:opacity-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800"
                     :disabled="runningChat"
                     @click="runChatNow"
                 >
@@ -526,55 +545,51 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
         </form>
 
         <!-- Tabs -->
-        <div class="flex gap-2 border-b">
-            <button
-                type="button"
-                class="border-b-2 px-4 py-2 text-sm font-medium"
+        <div class="flex gap-2 border-b border-slate-200 dark:border-gray-800">
+            <Link
+                href="/admin/automation"
+                class="border-b-2 px-4 py-2 text-sm font-medium transition"
                 :class="
                     activeTab === 'queue'
-                        ? 'border-indigo-600 text-indigo-600'
-                        : 'border-transparent text-gray-500'
+                        ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
+                        : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-gray-200'
                 "
-                @click="activeTab = 'queue'"
             >
                 Q&amp;A Queue ({{ dripItems.length }})
-            </button>
-            <button
-                type="button"
-                class="border-b-2 px-4 py-2 text-sm font-medium"
+            </Link>
+            <Link
+                href="/admin/automation/answers"
+                class="border-b-2 px-4 py-2 text-sm font-medium transition"
                 :class="
                     activeTab === 'answers'
-                        ? 'border-indigo-600 text-indigo-600'
-                        : 'border-transparent text-gray-500'
+                        ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
+                        : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-gray-200'
                 "
-                @click="activeTab = 'answers'"
             >
                 Answers Queue ({{ answerItems.length }})
-            </button>
-            <button
-                type="button"
-                class="border-b-2 px-4 py-2 text-sm font-medium"
+            </Link>
+            <Link
+                href="/admin/automation/chat"
+                class="border-b-2 px-4 py-2 text-sm font-medium transition"
                 :class="
                     activeTab === 'chat'
-                        ? 'border-indigo-600 text-indigo-600'
-                        : 'border-transparent text-gray-500'
+                        ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
+                        : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-gray-200'
                 "
-                @click="activeTab = 'chat'"
             >
                 Global Chat ({{ chatItems.length }})
-            </button>
-            <button
-                type="button"
-                class="border-b-2 px-4 py-2 text-sm font-medium"
+            </Link>
+            <Link
+                href="/admin/automation/users"
+                class="border-b-2 px-4 py-2 text-sm font-medium transition"
                 :class="
                     activeTab === 'users'
-                        ? 'border-indigo-600 text-indigo-600'
-                        : 'border-transparent text-gray-500'
+                        ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
+                        : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-gray-200'
                 "
-                @click="activeTab = 'users'"
             >
-                Fake Users ({{ fakeUsers.length }})
-            </button>
+                Seed Accounts ({{ seedAccounts.length }})
+            </Link>
         </div>
 
         <!-- Queue Table -->
@@ -592,11 +607,11 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                 </button>
             </div>
             <div
-                class="overflow-x-auto rounded-xl border bg-white dark:bg-gray-900"
+                class="overflow-x-auto rounded-2xl border border-slate-200/90 bg-white shadow-2xs dark:border-gray-800 dark:bg-gray-900"
             >
                 <table class="w-full text-left text-sm">
                     <thead
-                        class="border-b bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800"
+                        class="border-b bg-gray-50 text-xs text-slate-500 uppercase dark:bg-gray-800 dark:text-gray-400"
                     >
                         <tr>
                             <th class="w-10 px-4 py-3">
@@ -624,11 +639,13 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                             <th class="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y">
+                    <tbody
+                        class="divide-y divide-slate-100 dark:divide-gray-800"
+                    >
                         <tr v-if="!dripItems.length">
                             <td
                                 colspan="6"
-                                class="px-4 py-8 text-center text-gray-500"
+                                class="px-4 py-8 text-center text-slate-500 dark:text-gray-400"
                             >
                                 No queued questions yet. Click "+ Bulk Add
                                 Q&amp;A" to get started.
@@ -649,7 +666,7 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                                 </p>
                                 <p
                                     v-if="item.subject"
-                                    class="text-xs text-gray-500"
+                                    class="text-xs text-slate-500 dark:text-gray-400"
                                 >
                                     {{ item.subject.name
                                     }}<span v-if="item.node">
@@ -701,11 +718,11 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                 </button>
             </div>
             <div
-                class="overflow-x-auto rounded-xl border bg-white dark:bg-gray-900"
+                class="overflow-x-auto rounded-2xl border border-slate-200/90 bg-white shadow-2xs dark:border-gray-800 dark:bg-gray-900"
             >
                 <table class="w-full text-left text-sm">
                     <thead
-                        class="border-b bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800"
+                        class="border-b bg-gray-50 text-xs text-slate-500 uppercase dark:bg-gray-800 dark:text-gray-400"
                     >
                         <tr>
                             <th class="w-10 px-4 py-3">
@@ -732,11 +749,13 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                             <th class="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y">
+                    <tbody
+                        class="divide-y divide-slate-100 dark:divide-gray-800"
+                    >
                         <tr v-if="!answerItems.length">
                             <td
                                 colspan="5"
-                                class="px-4 py-8 text-center text-gray-500"
+                                class="px-4 py-8 text-center text-slate-500 dark:text-gray-400"
                             >
                                 No queued answers yet. They appear here
                                 automatically once a forum post goes live.
@@ -755,7 +774,7 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                                 <p class="line-clamp-2">{{ item.body }}</p>
                             </td>
                             <td
-                                class="max-w-xs px-4 py-3 text-xs text-gray-500"
+                                class="max-w-xs px-4 py-3 text-xs text-slate-500 dark:text-gray-400"
                             >
                                 <span v-if="item.forum_post"
                                     >#{{ item.forum_post.id }} ·
@@ -765,7 +784,9 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                                 >
                                 <span v-else>#{{ item.forum_post_id }}</span>
                             </td>
-                            <td class="px-4 py-3 text-xs text-gray-500">
+                            <td
+                                class="px-4 py-3 text-xs text-slate-500 dark:text-gray-400"
+                            >
                                 {{ new Date(item.publish_at).toLocaleString() }}
                             </td>
                             <td class="px-4 py-3 text-right">
@@ -798,11 +819,11 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                 </button>
             </div>
             <div
-                class="overflow-x-auto rounded-xl border bg-white dark:bg-gray-900"
+                class="overflow-x-auto rounded-2xl border border-slate-200/90 bg-white shadow-2xs dark:border-gray-800 dark:bg-gray-900"
             >
                 <table class="w-full text-left text-sm">
                     <thead
-                        class="border-b bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800"
+                        class="border-b bg-gray-50 text-xs text-slate-500 uppercase dark:bg-gray-800 dark:text-gray-400"
                     >
                         <tr>
                             <th class="w-10 px-4 py-3">
@@ -828,11 +849,13 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                             <th class="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y">
+                    <tbody
+                        class="divide-y divide-slate-100 dark:divide-gray-800"
+                    >
                         <tr v-if="!chatItems.length">
                             <td
                                 colspan="4"
-                                class="px-4 py-8 text-center text-gray-500"
+                                class="px-4 py-8 text-center text-slate-500 dark:text-gray-400"
                             >
                                 No queued chat messages yet. Click "+ Bulk Chat
                                 Messages" to add some.
@@ -875,7 +898,7 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
             </div>
         </div>
 
-        <!-- Fake Users Table -->
+        <!-- Seed Accounts Table -->
         <div v-else class="space-y-2">
             <div
                 v-if="selectedUserIds.length"
@@ -890,11 +913,11 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                 </button>
             </div>
             <div
-                class="overflow-x-auto rounded-xl border bg-white dark:bg-gray-900"
+                class="overflow-x-auto rounded-2xl border border-slate-200/90 bg-white shadow-2xs dark:border-gray-800 dark:bg-gray-900"
             >
                 <table class="w-full text-left text-sm">
                     <thead
-                        class="border-b bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800"
+                        class="border-b bg-gray-50 text-xs text-slate-500 uppercase dark:bg-gray-800 dark:text-gray-400"
                     >
                         <tr>
                             <th class="w-10 px-4 py-3">
@@ -902,9 +925,9 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                                     type="checkbox"
                                     class="h-4 w-4 rounded"
                                     :checked="
-                                        fakeUsers.length > 0 &&
+                                        seedAccounts.length > 0 &&
                                         selectedUserIds.length ===
-                                            fakeUsers.length
+                                            seedAccounts.length
                                     "
                                     @change="
                                         toggleSelectAll(
@@ -922,17 +945,19 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                             <th class="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y">
-                        <tr v-if="!fakeUsers.length">
+                    <tbody
+                        class="divide-y divide-slate-100 dark:divide-gray-800"
+                    >
+                        <tr v-if="!seedAccounts.length">
                             <td
                                 colspan="6"
-                                class="px-4 py-8 text-center text-gray-500"
+                                class="px-4 py-8 text-center text-slate-500 dark:text-gray-400"
                             >
-                                No fake users yet. Click "+ Bulk Fake Users" to
-                                create them.
+                                No seed accounts yet. Click "+ Bulk Seed
+                                Accounts" to create them.
                             </td>
                         </tr>
-                        <tr v-for="user in fakeUsers" :key="user.id">
+                        <tr v-for="user in seedAccounts" :key="user.id">
                             <td class="px-4 py-3">
                                 <input
                                     v-model="selectedUserIds"
@@ -961,19 +986,25 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                                         <div class="font-medium">
                                             {{ user.name }}
                                         </div>
-                                        <div class="text-xs text-gray-500">
+                                        <div
+                                            class="text-xs text-slate-500 dark:text-gray-400"
+                                        >
                                             @{{ user.username }}
                                         </div>
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-4 py-3 text-gray-600">
+                            <td
+                                class="px-4 py-3 text-slate-600 dark:text-gray-300"
+                            >
                                 {{ user.email }}
                             </td>
                             <td class="px-4 py-3 uppercase">
                                 {{ user.curriculum || '—' }}
                             </td>
-                            <td class="px-4 py-3 text-gray-600">
+                            <td
+                                class="px-4 py-3 text-slate-600 dark:text-gray-300"
+                            >
                                 {{ user.institution || '—' }}
                             </td>
                             <td class="px-4 py-3 text-right">
@@ -991,7 +1022,7 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
             </div>
         </div>
 
-        <!-- Bulk Fake Users Modal -->
+        <!-- Bulk Seed Accounts Modal -->
         <div
             v-if="showUsersModal"
             class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
@@ -1000,8 +1031,8 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
             <div
                 class="w-full max-w-xl rounded-xl bg-white p-6 shadow-xl dark:bg-gray-900"
             >
-                <h2 class="text-lg font-bold">Bulk Create Fake Users</h2>
-                <p class="mt-1 text-xs text-gray-500">
+                <h2 class="text-lg font-bold">Bulk Create Seed Accounts</h2>
+                <p class="mt-1 text-xs text-slate-500 dark:text-gray-400">
                     Paste a JSON array of users. Optionally select multiple
                     avatar images to randomly assign.
                 </p>
@@ -1051,7 +1082,7 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                         />
                         <p
                             v-if="usersForm.avatars.length"
-                            class="mt-1 text-xs text-gray-500"
+                            class="mt-1 text-xs text-slate-500 dark:text-gray-400"
                         >
                             {{ usersForm.avatars.length }} image(s) selected.
                         </p>
@@ -1091,7 +1122,7 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                 class="w-full max-w-xl rounded-xl bg-white p-6 shadow-xl dark:bg-gray-900"
             >
                 <h2 class="text-lg font-bold">Bulk Add Global Chat Messages</h2>
-                <p class="mt-1 text-xs text-gray-500">
+                <p class="mt-1 text-xs text-slate-500 dark:text-gray-400">
                     Paste conversations as JSON (multiple messages per user
                     supported). They post automatically every 5–15 minutes.
                 </p>
@@ -1162,7 +1193,7 @@ return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
                 class="w-full max-w-xl rounded-xl bg-white p-6 shadow-xl dark:bg-gray-900"
             >
                 <h2 class="text-lg font-bold">Bulk Add Q&amp;A to Queue</h2>
-                <p class="mt-1 text-xs text-gray-500">
+                <p class="mt-1 text-xs text-slate-500 dark:text-gray-400">
                     Paste a JSON array of questions with their answers and
                     optional replies. Timing is handled automatically.
                 </p>

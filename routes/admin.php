@@ -121,16 +121,18 @@ Route::middleware('permission:manage forums')->group(function () {
 });
 
 Route::middleware('permission:manage forum automation')->group(function () {
-    Route::get('/forums/automation', [ForumAutomationController::class, 'index'])->name('forums.automation.index');
-    Route::post('/forums/automation/settings', [ForumAutomationController::class, 'updateSettings'])->name('forums.automation.settings');
-    Route::post('/forums/automation/fake-users', [ForumAutomationController::class, 'storeFakeUsers'])->name('forums.automation.fake-users.store');
-    Route::delete('/forums/automation/fake-users/{user?}', [ForumAutomationController::class, 'destroyFakeUser'])->name('forums.automation.fake-users.destroy');
-    Route::post('/forums/automation/items', [ForumAutomationController::class, 'storeDripItems'])->name('forums.automation.items.store');
-    Route::delete('/forums/automation/items/{item?}', [ForumAutomationController::class, 'destroyDripItem'])->name('forums.automation.items.destroy');
-    Route::post('/forums/automation/run-questions', [ForumAutomationController::class, 'runQuestionsNow'])->name('forums.automation.run-questions');
-    Route::post('/forums/automation/run-answers', [ForumAutomationController::class, 'runAnswersNow'])->name('forums.automation.run-answers');
-    Route::delete('/forums/automation/answers/{item?}', [ForumAutomationController::class, 'destroyAnswerItem'])->name('forums.automation.answers.destroy');
-    Route::post('/forums/automation/chat', [ForumAutomationController::class, 'storeChatItems'])->name('forums.automation.chat.store');
-    Route::delete('/forums/automation/chat/{item?}', [ForumAutomationController::class, 'destroyChatItem'])->name('forums.automation.chat.destroy');
-    Route::post('/forums/automation/chat/run-now', [ForumAutomationController::class, 'runChatNow'])->name('forums.automation.chat.run-now');
+    Route::get('/automation/{tab?}', [ForumAutomationController::class, 'index'])
+        ->whereIn('tab', ['queue', 'answers', 'chat', 'users'])
+        ->name('automation.index');
+    Route::post('/automation/settings', [ForumAutomationController::class, 'updateSettings'])->name('automation.settings');
+    Route::post('/automation/seed-accounts', [ForumAutomationController::class, 'storeSeedAccounts'])->name('automation.seed-accounts.store');
+    Route::delete('/automation/seed-accounts/{user?}', [ForumAutomationController::class, 'destroySeedAccount'])->name('automation.seed-accounts.destroy');
+    Route::post('/automation/items', [ForumAutomationController::class, 'storeDripItems'])->name('automation.items.store');
+    Route::delete('/automation/items/{item?}', [ForumAutomationController::class, 'destroyDripItem'])->name('automation.items.destroy');
+    Route::post('/automation/run-questions', [ForumAutomationController::class, 'runQuestionsNow'])->name('automation.run-questions');
+    Route::post('/automation/run-answers', [ForumAutomationController::class, 'runAnswersNow'])->name('automation.run-answers');
+    Route::delete('/automation/answers/{item?}', [ForumAutomationController::class, 'destroyAnswerItem'])->name('automation.answers.destroy');
+    Route::post('/automation/chat', [ForumAutomationController::class, 'storeChatItems'])->name('automation.chat.store');
+    Route::delete('/automation/chat/{item?}', [ForumAutomationController::class, 'destroyChatItem'])->name('automation.chat.destroy');
+    Route::post('/automation/chat/run-now', [ForumAutomationController::class, 'runChatNow'])->name('automation.chat.run-now');
 });

@@ -12,7 +12,7 @@ class ProcessChatDrip extends Command
 {
     protected $signature = 'chat:process-drip {--force : Run even if chat automation is paused or not yet due}';
 
-    protected $description = 'Post queued global chat messages using fake users on a natural random cadence.';
+    protected $description = 'Post queued global chat messages using seed accounts on a natural random cadence.';
 
     public function handle(): int
     {
@@ -25,13 +25,13 @@ class ProcessChatDrip extends Command
             return self::SUCCESS;
         }
 
-        $fakeUserIds = User::query()
-            ->where('is_fake_user', true)
+        $seedAccountIds = User::query()
+            ->where('is_seed_account', true)
             ->pluck('id')
             ->all();
 
-        if (empty($fakeUserIds)) {
-            $this->warn('No fake users found. Create fake users first.');
+        if (empty($seedAccountIds)) {
+            $this->warn('No seed accounts found. Create seed accounts first.');
 
             return self::SUCCESS;
         }
@@ -44,7 +44,7 @@ class ProcessChatDrip extends Command
             return self::SUCCESS;
         }
 
-        if ($item->assigned_user_id && in_array($item->assigned_user_id, $fakeUserIds, true)) {
+        if ($item->assigned_user_id && in_array($item->assigned_user_id, $seedAccountIds, true)) {
             $authorId = $item->assigned_user_id;
         } else {
             // Avoid repeating the same author as the last fake chat message when possible
@@ -56,8 +56,8 @@ class ProcessChatDrip extends Command
                 ?->chatMessage
                 ?->user_id;
 
-            $available = $lastUserId ? array_values(array_diff($fakeUserIds, [$lastUserId])) : $fakeUserIds;
-            $pool = ! empty($available) ? $available : $fakeUserIds;
+            $available = $lastUserId ? array_values(array_diff($seedAccountIds, [$lastUserId])) : $seedAccountIds;
+            $pool = ! empty($available) ? $available : $seedAccountIds;
             $authorId = $pool[array_rand($pool)];
         }
 
