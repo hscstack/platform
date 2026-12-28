@@ -216,6 +216,9 @@ class HomeController extends Controller
                 $merged[] = $bArr[$bIndex++];
             }
 
+            // Order the selected feed items smoothly by recency without changing selection
+            usort($merged, fn ($a, $b) => strcmp($b['created_at'] ?? '', $a['created_at'] ?? ''));
+
             if ($page === 1) {
                 $promoCards = [];
 
