@@ -121,14 +121,18 @@ function handleAuthRequired(
                         <p
                             class="mt-0.5 truncate text-xs text-slate-600 dark:text-gray-400"
                         >
-                            দেখুন কারা আজ ও এই সপ্তাহে সবচেয়ে বেশি পড়াশোনা করছে
+                            দেখুন কারা এই সপ্তাহে সবচেয়ে বেশি পড়াশোনা করছে
                         </p>
                     </div>
                 </div>
                 <span
                     class="inline-flex shrink-0 items-center gap-1 rounded-xl bg-amber-500 px-3 py-2 text-xs font-bold text-white shadow-2xs transition group-hover:bg-amber-600"
                 >
-                    <span class="hidden sm:inline">লিডারবোর্ড দেখুন</span>
+                    <span
+                        >লিডারবোর্ড<span class="hidden sm:inline">
+                            দেখুন</span
+                        ></span
+                    >
                     <ChevronRight class="h-4 w-4" />
                 </span>
             </Link>
