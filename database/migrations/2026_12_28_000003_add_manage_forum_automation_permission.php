@@ -11,9 +11,11 @@ return new class extends Migration
     {
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        $permission = Permission::findOrCreate('forum automation');
-        $admin = Role::findOrCreate('admin');
-        $admin->givePermissionTo($permission);
+        $permission = Permission::findOrCreate('forum automation', 'web');
+        $admin = Role::where('name', 'admin')->where('guard_name', 'web')->first();
+        if ($admin) {
+            $admin->givePermissionTo($permission);
+        }
     }
 
     public function down(): void
