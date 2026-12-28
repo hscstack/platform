@@ -12,6 +12,7 @@ use App\Models\ForumAnswerDripItem;
 use App\Models\ForumDripItem;
 use App\Models\Subject;
 use App\Models\User;
+use App\Models\UserAppreciation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -123,6 +124,7 @@ class AutomationController extends Controller
         $avatarIndex = 0;
 
         $chapterPoolCache = [];
+        $createdUserIds = [];
         $now = now();
         $created = 0;
 
@@ -217,7 +219,33 @@ class AutomationController extends Controller
                 DailyStudyLog::insert($studyRows);
             }
 
+            $createdUserIds[] = $user->id;
             $created++;
+        }
+
+        // Randomly appreciate a few other users (seed + real) so profiles look naturally connected
+        if (! empty($createdUserIds)) {
+            $targetPool = User::query()->pluck('id')->all();
+            $appreciationRows = [];
+            foreach ($createdUserIds as $seedId) {
+                $candidates = array_values(array_diff($targetPool, [$seedId]));
+                if (empty($candidates)) {
+                    continue;
+                }
+                shuffle($candidates);
+                $pickCount = min(count($candidates), random_int(2, 6));
+                foreach (array_slice($candidates, 0, $pickCount) as $targetId) {
+                    $appreciationRows[] = [
+                        'user_id' => $targetId,
+                        'appreciator_id' => $seedId,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
+                }
+            }
+            if (! empty($appreciationRows)) {
+                UserAppreciation::insertOrIgnore($appreciationRows);
+            }
         }
 
         return back()->with('success', "Created {$created} seed account(s).");
