@@ -76,7 +76,6 @@ class PostForumQuestions extends Command
             ForumAnswerDripItem::create([
                 'forum_post_id' => $post->id,
                 'body' => $answerBody,
-                'publish_at' => now(),
             ]);
         }
 

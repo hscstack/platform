@@ -38,7 +38,7 @@ class ForumAutomationController extends Controller
 
         $answerItems = ForumAnswerDripItem::query()
             ->with(['forumPost:id,slug,body'])
-            ->orderBy('publish_at')
+            ->orderBy('id')
             ->get();
 
         $subjects = Cache::remember('automation:subjects_with_chapters', now()->addHours(6), function () {
@@ -211,7 +211,6 @@ class ForumAutomationController extends Controller
                 'node_id' => $entry['node_id'] ?? null,
                 'body' => trim($entry['body']),
                 'answers' => $answers,
-                'status' => 'pending',
             ]);
         }
 
@@ -314,7 +313,6 @@ class ForumAutomationController extends Controller
             ChatDripItem::create([
                 'content' => $text,
                 'assigned_user_id' => $resolveFakeUser($entry['user'] ?? null),
-                'status' => 'pending',
             ]);
             $created++;
         }

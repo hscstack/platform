@@ -47,14 +47,8 @@ class ProcessChatDrip extends Command
         if ($item->assigned_user_id && in_array($item->assigned_user_id, $seedAccountIds, true)) {
             $authorId = $item->assigned_user_id;
         } else {
-            // Avoid repeating the same author as the last fake chat message when possible
-            $lastUserId = ChatDripItem::query()
-                ->where('status', 'posted')
-                ->whereNotNull('chat_message_id')
-                ->latest('posted_at')
-                ->first()
-                ?->chatMessage
-                ?->user_id;
+            // Avoid repeating the same author as the last chat message when possible
+            $lastUserId = ChatMessage::latest('id')->value('user_id');
 
             $available = $lastUserId ? array_values(array_diff($seedAccountIds, [$lastUserId])) : $seedAccountIds;
             $pool = ! empty($available) ? $available : $seedAccountIds;

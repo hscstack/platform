@@ -16,9 +16,6 @@ return new class extends Migration
             $table->unsignedBigInteger('node_id')->nullable()->index();
             $table->text('body');
             $table->json('answers')->nullable();
-            $table->string('status')->default('pending')->index();
-            $table->foreignId('forum_post_id')->nullable()->constrained()->nullOnDelete();
-            $table->timestamp('posted_at')->nullable();
             $table->timestamps();
         });
 
@@ -26,18 +23,13 @@ return new class extends Migration
             $table->id();
             $table->foreignId('forum_post_id')->constrained('forum_posts')->cascadeOnDelete();
             $table->text('body');
-            $table->timestamp('publish_at')->index();
             $table->timestamps();
         });
 
         Schema::create('chat_drip_items', function (Blueprint $table) {
             $table->id();
             $table->text('content');
-            $table->string('status')->default('pending')->index();
-            $table->foreignId('chat_message_id')->nullable()->constrained('chat_messages')->nullOnDelete();
             $table->foreignId('assigned_user_id')->nullable()->constrained('users')->nullOnDelete();
-            $table->timestamp('publish_at')->nullable()->index();
-            $table->timestamp('posted_at')->nullable();
             $table->timestamps();
         });
     }

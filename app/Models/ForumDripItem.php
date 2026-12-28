@@ -14,16 +14,12 @@ class ForumDripItem extends Model
         'node_id',
         'body',
         'answers',
-        'status',
-        'forum_post_id',
-        'posted_at',
     ];
 
     protected function casts(): array
     {
         return [
             'answers' => 'array',
-            'posted_at' => 'datetime',
         ];
     }
 
@@ -35,10 +31,5 @@ class ForumDripItem extends Model
     public function chapter(): BelongsTo
     {
         return $this->belongsTo(Chapter::class);
-    }
-
-    public function forumPost(): BelongsTo
-    {
-        return $this->belongsTo(ForumPost::class);
     }
 }

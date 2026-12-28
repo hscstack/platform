@@ -9,23 +9,11 @@ class ChatDripItem extends Model
 {
     protected $fillable = [
         'content',
-        'status',
-        'chat_message_id',
         'assigned_user_id',
-        'publish_at',
-        'posted_at',
     ];
 
-    protected function casts(): array
+    public function assignedUser(): BelongsTo
     {
-        return [
-            'publish_at' => 'datetime',
-            'posted_at' => 'datetime',
-        ];
-    }
-
-    public function chatMessage(): BelongsTo
-    {
-        return $this->belongsTo(ChatMessage::class);
+        return $this->belongsTo(User::class, 'assigned_user_id');
     }
 }
