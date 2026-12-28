@@ -11,7 +11,6 @@ class ForumDripItem extends Model
         'curriculum',
         'subject_id',
         'chapter_id',
-        'node_id',
         'body',
         'answers',
     ];

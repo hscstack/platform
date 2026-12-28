@@ -19,6 +19,7 @@ import {
     Sliders,
     Trash2,
     Flag,
+    Bot,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
@@ -88,7 +89,7 @@ const adminTools = [
     {
         name: 'Automation',
         href: '/admin/automation',
-        icon: MessageSquare,
+        icon: Bot,
         color: 'text-purple-600 bg-purple-50 dark:bg-purple-500/10 dark:text-purple-400',
         permission: 'forum automation',
     },

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import BaseModal from '@/components/BaseModal.vue';
+import EmptyState from '@/components/EmptyState.vue';
 
 interface FakeUser {
     id: number;
@@ -653,12 +655,11 @@ function runChatNow() {
                         class="divide-y divide-slate-100 dark:divide-gray-800"
                     >
                         <tr v-if="!dripItems.length">
-                            <td
-                                colspan="5"
-                                class="px-4 py-8 text-center text-slate-500 dark:text-gray-400"
-                            >
-                                No queued questions yet. Click "+ Bulk Add
-                                Q&amp;A" to get started.
+                            <td colspan="5">
+                                <EmptyState
+                                    title="No queued questions yet"
+                                    description='Click "+ Bulk Add Q&A" to get started.'
+                                />
                             </td>
                         </tr>
                         <tr v-for="item in dripItems" :key="item.id">
@@ -751,12 +752,11 @@ function runChatNow() {
                         class="divide-y divide-slate-100 dark:divide-gray-800"
                     >
                         <tr v-if="!answerItems.length">
-                            <td
-                                colspan="4"
-                                class="px-4 py-8 text-center text-slate-500 dark:text-gray-400"
-                            >
-                                No queued answers yet. They appear here
-                                automatically once a forum post goes live.
+                            <td colspan="4">
+                                <EmptyState
+                                    title="No queued answers yet"
+                                    description="They appear here automatically once a forum post goes live."
+                                />
                             </td>
                         </tr>
                         <tr v-for="item in answerItems" :key="item.id">
@@ -845,12 +845,11 @@ function runChatNow() {
                         class="divide-y divide-slate-100 dark:divide-gray-800"
                     >
                         <tr v-if="!chatItems.length">
-                            <td
-                                colspan="3"
-                                class="px-4 py-8 text-center text-slate-500 dark:text-gray-400"
-                            >
-                                No queued chat messages yet. Click "+ Bulk Chat
-                                Messages" to add some.
+                            <td colspan="3">
+                                <EmptyState
+                                    title="No queued chat messages yet"
+                                    description='Click "+ Bulk Chat Messages" to add some.'
+                                />
                             </td>
                         </tr>
                         <tr v-for="item in chatItems" :key="item.id">
@@ -929,12 +928,11 @@ function runChatNow() {
                         class="divide-y divide-slate-100 dark:divide-gray-800"
                     >
                         <tr v-if="!seedAccounts.length">
-                            <td
-                                colspan="6"
-                                class="px-4 py-8 text-center text-slate-500 dark:text-gray-400"
-                            >
-                                No seed accounts yet. Click "+ Bulk Seed
-                                Accounts" to create them.
+                            <td colspan="6">
+                                <EmptyState
+                                    title="No seed accounts yet"
+                                    description='Click "+ Bulk Seed Accounts" to create them.'
+                                />
                             </td>
                         </tr>
                         <tr v-for="user in seedAccounts" :key="user.id">
@@ -1003,235 +1001,205 @@ function runChatNow() {
         </div>
 
         <!-- Bulk Seed Accounts Modal -->
-        <div
-            v-if="showUsersModal"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-            @click.self="showUsersModal = false"
+        <BaseModal
+            :is-open="showUsersModal"
+            title="Bulk Create Seed Accounts"
+            description="Paste a JSON array of users. Optionally select multiple avatar images to randomly assign."
+            max-width="xl"
+            @close="showUsersModal = false"
         >
-            <div
-                class="w-full max-w-xl rounded-xl bg-white p-6 shadow-xl dark:bg-gray-900"
-            >
-                <h2 class="text-lg font-bold">Bulk Create Seed Accounts</h2>
-                <p class="mt-1 text-xs text-slate-500 dark:text-gray-400">
-                    Paste a JSON array of users. Optionally select multiple
-                    avatar images to randomly assign.
-                </p>
-
-                <form class="mt-4 space-y-4" @submit.prevent="submitFakeUsers">
-                    <div>
-                        <div class="flex items-center justify-between">
-                            <label class="block text-sm font-medium"
-                                >Users JSON</label
-                            >
-                            <button
-                                type="button"
-                                class="text-xs font-medium text-indigo-600 hover:underline"
-                                @click="copySample('users', sampleUsersPrompt)"
-                            >
-                                {{
-                                    copiedSample === 'users'
-                                        ? 'Copied!'
-                                        : 'Copy Sample JSON'
-                                }}
-                            </button>
-                        </div>
-                        <textarea
-                            v-model="usersForm.users_json"
-                            rows="8"
-                            class="mt-1 w-full rounded-lg border p-3 font-mono text-xs"
-                            :placeholder="sampleUsersJson"
-                        />
-                        <p
-                            v-if="usersForm.errors.users_json"
-                            class="mt-1 text-xs text-red-600"
-                        >
-                            {{ usersForm.errors.users_json }}
-                        </p>
-                    </div>
-
-                    <div>
+            <form class="space-y-4" @submit.prevent="submitFakeUsers">
+                <div>
+                    <div class="flex items-center justify-between">
                         <label class="block text-sm font-medium"
-                            >Profile Images (optional, randomly assigned)</label
+                            >Users JSON</label
                         >
-                        <input
-                            type="file"
-                            multiple
-                            accept="image/*"
-                            class="mt-1 block w-full text-xs"
-                            @change="onAvatarFilesChange"
-                        />
-                        <p
-                            v-if="usersForm.avatars.length"
-                            class="mt-1 text-xs text-slate-500 dark:text-gray-400"
-                        >
-                            {{ usersForm.avatars.length }} image(s) selected.
-                        </p>
-                    </div>
-
-                    <div class="flex justify-end gap-2">
                         <button
                             type="button"
-                            class="rounded-lg border px-4 py-2 text-sm"
-                            @click="showUsersModal = false"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-                            :disabled="usersForm.processing"
+                            class="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                            @click="copySample('users', sampleUsersPrompt)"
                         >
                             {{
-                                usersForm.processing
-                                    ? 'Creating...'
-                                    : 'Create Users'
+                                copiedSample === 'users'
+                                    ? 'Copied!'
+                                    : 'Copy Sample JSON'
                             }}
                         </button>
                     </div>
-                </form>
-            </div>
-        </div>
+                    <textarea
+                        v-model="usersForm.users_json"
+                        rows="8"
+                        class="mt-1 w-full rounded-lg border border-slate-200 p-3 font-mono text-xs dark:border-gray-700 dark:bg-gray-800"
+                        :placeholder="sampleUsersJson"
+                    />
+                    <p
+                        v-if="usersForm.errors.users_json"
+                        class="mt-1 text-xs text-red-600"
+                    >
+                        {{ usersForm.errors.users_json }}
+                    </p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium"
+                        >Profile Images (optional, randomly assigned)</label
+                    >
+                    <input
+                        type="file"
+                        multiple
+                        accept="image/*"
+                        class="mt-1 block w-full text-xs"
+                        @change="onAvatarFilesChange"
+                    />
+                    <p
+                        v-if="usersForm.avatars.length"
+                        class="mt-1 text-xs text-slate-500 dark:text-gray-400"
+                    >
+                        {{ usersForm.avatars.length }} image(s) selected.
+                    </p>
+                </div>
+
+                <div class="flex justify-end gap-2">
+                    <button
+                        type="button"
+                        class="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                        @click="showUsersModal = false"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="submit"
+                        class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                        :disabled="usersForm.processing"
+                    >
+                        {{
+                            usersForm.processing
+                                ? 'Creating...'
+                                : 'Create Users'
+                        }}
+                    </button>
+                </div>
+            </form>
+        </BaseModal>
 
         <!-- Bulk Add Chat Messages Modal -->
-        <div
-            v-if="showChatModal"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-            @click.self="showChatModal = false"
+        <BaseModal
+            :is-open="showChatModal"
+            title="Bulk Add Global Chat Messages"
+            description="Paste a JSON array of messages mapped by 1-based seed account index. One message posts every 5 minutes (9 AM – 11 PM GMT+6)."
+            max-width="xl"
+            @close="showChatModal = false"
         >
-            <div
-                class="w-full max-w-xl rounded-xl bg-white p-6 shadow-xl dark:bg-gray-900"
-            >
-                <h2 class="text-lg font-bold">Bulk Add Global Chat Messages</h2>
-                <p class="mt-1 text-xs text-slate-500 dark:text-gray-400">
-                    Paste conversations as JSON (multiple messages per user
-                    supported). They post automatically every 5–15 minutes.
-                </p>
-
-                <form class="mt-4 space-y-4" @submit.prevent="submitChatItems">
-                    <div>
-                        <div class="flex items-center justify-between">
-                            <label class="block text-sm font-medium"
-                                >Messages JSON</label
-                            >
-                            <button
-                                type="button"
-                                class="text-xs font-medium text-indigo-600 hover:underline"
-                                @click="copySample('chat', sampleChatPrompt)"
-                            >
-                                {{
-                                    copiedSample === 'chat'
-                                        ? 'Copied!'
-                                        : 'Copy Sample JSON'
-                                }}
-                            </button>
-                        </div>
-                        <textarea
-                            v-model="chatForm.messages_json"
-                            rows="8"
-                            class="mt-1 w-full rounded-lg border p-3 font-mono text-xs"
-                            :placeholder="sampleChatJson"
-                        />
-                        <p
-                            v-if="chatForm.errors.messages_json"
-                            class="mt-1 text-xs text-red-600"
+            <form class="space-y-4" @submit.prevent="submitChatItems">
+                <div>
+                    <div class="flex items-center justify-between">
+                        <label class="block text-sm font-medium"
+                            >Messages JSON</label
                         >
-                            {{ chatForm.errors.messages_json }}
-                        </p>
-                    </div>
-
-                    <div class="flex justify-end gap-2">
                         <button
                             type="button"
-                            class="rounded-lg border px-4 py-2 text-sm"
-                            @click="showChatModal = false"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-                            :disabled="chatForm.processing"
+                            class="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                            @click="copySample('chat', sampleChatPrompt)"
                         >
                             {{
-                                chatForm.processing
-                                    ? 'Adding...'
-                                    : 'Add Messages'
+                                copiedSample === 'chat'
+                                    ? 'Copied!'
+                                    : 'Copy Sample JSON'
                             }}
                         </button>
                     </div>
-                </form>
-            </div>
-        </div>
+                    <textarea
+                        v-model="chatForm.messages_json"
+                        rows="8"
+                        class="mt-1 w-full rounded-lg border border-slate-200 p-3 font-mono text-xs dark:border-gray-700 dark:bg-gray-800"
+                        :placeholder="sampleChatJson"
+                    />
+                    <p
+                        v-if="chatForm.errors.messages_json"
+                        class="mt-1 text-xs text-red-600"
+                    >
+                        {{ chatForm.errors.messages_json }}
+                    </p>
+                </div>
+
+                <div class="flex justify-end gap-2">
+                    <button
+                        type="button"
+                        class="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                        @click="showChatModal = false"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="submit"
+                        class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                        :disabled="chatForm.processing"
+                    >
+                        {{ chatForm.processing ? 'Adding...' : 'Add Messages' }}
+                    </button>
+                </div>
+            </form>
+        </BaseModal>
 
         <!-- Bulk Add Q&A Modal -->
-        <div
-            v-if="showItemsModal"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-            @click.self="showItemsModal = false"
+        <BaseModal
+            :is-open="showItemsModal"
+            title="Bulk Add Q&A to Queue"
+            description="Paste a JSON array of forum questions with optional pre-defined answers. Answers move to the answer queue automatically once posted."
+            max-width="xl"
+            @close="showItemsModal = false"
         >
-            <div
-                class="w-full max-w-xl rounded-xl bg-white p-6 shadow-xl dark:bg-gray-900"
-            >
-                <h2 class="text-lg font-bold">Bulk Add Q&amp;A to Queue</h2>
-                <p class="mt-1 text-xs text-slate-500 dark:text-gray-400">
-                    Paste a JSON array of questions with their answers and
-                    optional replies. Timing is handled automatically.
-                </p>
-
-                <form class="mt-4 space-y-4" @submit.prevent="submitDripItems">
-                    <div>
-                        <div class="flex items-center justify-between">
-                            <label class="block text-sm font-medium"
-                                >Q&amp;A JSON</label
-                            >
-                            <button
-                                type="button"
-                                class="text-xs font-medium text-indigo-600 hover:underline"
-                                @click="copySample('items', sampleItemsPrompt)"
-                            >
-                                {{
-                                    copiedSample === 'items'
-                                        ? 'Copied!'
-                                        : 'Copy Sample JSON'
-                                }}
-                            </button>
-                        </div>
-                        <textarea
-                            v-model="itemsForm.items_json"
-                            rows="12"
-                            class="mt-1 w-full rounded-lg border p-3 font-mono text-xs"
-                            :placeholder="sampleItemsJson"
-                        />
-                        <p
-                            v-if="itemsForm.errors.items_json"
-                            class="mt-1 text-xs text-red-600"
+            <form class="space-y-4" @submit.prevent="submitDripItems">
+                <div>
+                    <div class="flex items-center justify-between">
+                        <label class="block text-sm font-medium"
+                            >Q&amp;A JSON</label
                         >
-                            {{ itemsForm.errors.items_json }}
-                        </p>
-                    </div>
-
-                    <div class="flex justify-end gap-2">
                         <button
                             type="button"
-                            class="rounded-lg border px-4 py-2 text-sm"
-                            @click="showItemsModal = false"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-                            :disabled="itemsForm.processing"
+                            class="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                            @click="copySample('items', sampleItemsPrompt)"
                         >
                             {{
-                                itemsForm.processing
-                                    ? 'Adding...'
-                                    : 'Add to Queue'
+                                copiedSample === 'items'
+                                    ? 'Copied!'
+                                    : 'Copy Sample JSON'
                             }}
                         </button>
                     </div>
-                </form>
-            </div>
-        </div>
+                    <textarea
+                        v-model="itemsForm.items_json"
+                        rows="12"
+                        class="mt-1 w-full rounded-lg border border-slate-200 p-3 font-mono text-xs dark:border-gray-700 dark:bg-gray-800"
+                        :placeholder="sampleItemsJson"
+                    />
+                    <p
+                        v-if="itemsForm.errors.items_json"
+                        class="mt-1 text-xs text-red-600"
+                    >
+                        {{ itemsForm.errors.items_json }}
+                    </p>
+                </div>
+
+                <div class="flex justify-end gap-2">
+                    <button
+                        type="button"
+                        class="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                        @click="showItemsModal = false"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="submit"
+                        class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                        :disabled="itemsForm.processing"
+                    >
+                        {{
+                            itemsForm.processing ? 'Adding...' : 'Add to Queue'
+                        }}
+                    </button>
+                </div>
+            </form>
+        </BaseModal>
     </div>
 </template>

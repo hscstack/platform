@@ -53,7 +53,6 @@ class PostForumQuestions extends Command
             'user_id' => $authorId,
             'subject_id' => $item->subject_id,
             'chapter_id' => $item->chapter_id,
-            'node_id' => $item->node_id,
             'curriculum' => $item->curriculum,
             'slug' => $slug,
             'body' => $item->body,

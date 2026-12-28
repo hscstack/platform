@@ -13,7 +13,6 @@ return new class extends Migration
             $table->string('curriculum')->default('hsc');
             $table->foreignId('subject_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('chapter_id')->nullable()->constrained('chapters')->nullOnDelete();
-            $table->unsignedBigInteger('node_id')->nullable()->index();
             $table->text('body');
             $table->json('answers')->nullable();
             $table->timestamps();

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Events\ChatMessageSent;
 use App\Models\AppSetting;
 use App\Models\ChatDripItem;
 use App\Models\ChatMessage;
@@ -59,6 +60,17 @@ class ProcessChatDrip extends Command
             'user_id' => $authorId,
             'content' => $item->content,
         ]);
+
+        User::where('id', $authorId)->update(['last_active_at' => now()]);
+
+        $maxMessages = (int) AppSetting::get('global_chat_max_messages', 200);
+        ChatMessage::pruneOldMessages($maxMessages);
+
+        try {
+            broadcast(new ChatMessageSent($message));
+        } catch (\Throwable $e) {
+            // Ignore broadcast failures in testing or if pusher is offline
+        }
 
         $item->delete();
 

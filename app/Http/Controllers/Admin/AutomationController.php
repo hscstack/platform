@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class ForumAutomationController extends Controller
+class AutomationController extends Controller
 {
     public function index(string $tab = 'queue'): Response
     {
@@ -208,7 +208,6 @@ class ForumAutomationController extends Controller
                 'curriculum' => in_array($entry['curriculum'] ?? 'hsc', ['hsc', 'ssc'], true) ? $entry['curriculum'] : 'hsc',
                 'subject_id' => $entry['subject_id'] ?? null,
                 'chapter_id' => $entry['chapter_id'] ?? null,
-                'node_id' => $entry['node_id'] ?? null,
                 'body' => trim($entry['body']),
                 'answers' => $answers,
             ]);
