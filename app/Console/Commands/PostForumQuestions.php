@@ -79,6 +79,7 @@ class PostForumQuestions extends Command
         }
 
         $item->delete();
+        User::where('id', $authorId)->update(['last_active_at' => now()]);
 
         $this->info('Posted 1 forum question.');
 

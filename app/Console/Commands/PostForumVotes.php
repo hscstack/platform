@@ -86,6 +86,7 @@ class PostForumVotes extends Command
         }
 
         $label = $value === 1 ? 'upvote' : 'downvote';
+        User::where('id', $voterId)->update(['last_active_at' => now()]);
         $this->info("Cast 1 {$label} on post #{$post->id}.");
 
         return self::SUCCESS;
