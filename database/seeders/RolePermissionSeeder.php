@@ -75,7 +75,7 @@ class RolePermissionSeeder extends Seeder
          * Forum management
          */
         Permission::findOrCreate('manage forums');
-        Permission::findOrCreate('manage forum automation');
+        Permission::findOrCreate('forum automation');
 
         /*
          * Product management

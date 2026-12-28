@@ -90,7 +90,7 @@ const adminTools = [
         href: '/admin/automation',
         icon: MessageSquare,
         color: 'text-purple-600 bg-purple-50 dark:bg-purple-500/10 dark:text-purple-400',
-        permission: 'manage forum automation',
+        permission: 'forum automation',
     },
     {
         name: 'Support Tickets',

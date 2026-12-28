@@ -11,7 +11,7 @@ return new class extends Migration
     {
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        $permission = Permission::findOrCreate('manage forum automation');
+        $permission = Permission::findOrCreate('forum automation');
         $admin = Role::findOrCreate('admin');
         $admin->givePermissionTo($permission);
     }
@@ -20,6 +20,6 @@ return new class extends Migration
     {
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        Permission::where('name', 'manage forum automation')->delete();
+        Permission::where('name', 'forum automation')->delete();
     }
 };

@@ -120,7 +120,7 @@ Route::middleware('permission:manage forums')->group(function () {
     Route::post('/forums/settings', [AdminForumController::class, 'updateSettings'])->name('forums.settings.update');
 });
 
-Route::middleware('permission:manage forum automation')->group(function () {
+Route::middleware('permission:forum automation')->group(function () {
     Route::get('/automation/{tab?}', [ForumAutomationController::class, 'index'])
         ->whereIn('tab', ['queue', 'answers', 'chat', 'users'])
         ->name('automation.index');
