@@ -9,14 +9,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->boolean('is_fake_user')->default(false)->index()->after('is_board_member');
+            $table->boolean('is_seed_account')->default(false)->index()->after('is_board_member');
         });
     }
 
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn('is_fake_user');
+            $table->dropColumn('is_seed_account');
         });
     }
 };
