@@ -239,7 +239,7 @@ function saveSettings() {
 function runAnswersNow() {
     runningAnswers.value = true;
     router.post(
-        '/admin/automation/run-answers',
+        '/admin/automation/run/answers',
         {},
         {
             preserveScroll: true,
@@ -253,7 +253,7 @@ function runAnswersNow() {
 function runVotesNow() {
     runningVotes.value = true;
     router.post(
-        '/admin/automation/run-votes',
+        '/admin/automation/run/votes',
         {},
         {
             preserveScroll: true,
@@ -283,7 +283,7 @@ function deleteAnswerItem(ids: number | number[]) {
 function runQuestionsNow() {
     runningQuestions.value = true;
     router.post(
-        '/admin/automation/run-questions',
+        '/admin/automation/run/questions',
         {},
         {
             preserveScroll: true,
@@ -384,7 +384,7 @@ function deleteChatItem(ids: number | number[]) {
 function runChatNow() {
     runningChat.value = true;
     router.post(
-        '/admin/automation/chat/run-now',
+        '/admin/automation/run/chat',
         {},
         {
             preserveScroll: true,

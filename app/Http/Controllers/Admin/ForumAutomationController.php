@@ -231,28 +231,19 @@ class ForumAutomationController extends Controller
         return back()->with('success', "Deleted {$deleted} queued item(s).");
     }
 
-    public function runQuestionsNow(): RedirectResponse
+    public function runNow(string $type): RedirectResponse
     {
-        Artisan::call('forum:post-questions', ['--force' => true]);
+        $command = match ($type) {
+            'questions' => 'forum:post-questions',
+            'answers' => 'forum:post-answers',
+            'votes' => 'forum:post-votes',
+            'chat' => 'chat:process-drip',
+        };
+
+        Artisan::call($command, ['--force' => true]);
         $output = trim(Artisan::output());
 
-        return back()->with('success', $output ?: 'Posted forum questions.');
-    }
-
-    public function runAnswersNow(): RedirectResponse
-    {
-        Artisan::call('forum:post-answers', ['--force' => true]);
-        $output = trim(Artisan::output());
-
-        return back()->with('success', $output ?: 'Posted forum answers.');
-    }
-
-    public function runVotesNow(): RedirectResponse
-    {
-        Artisan::call('forum:post-votes', ['--force' => true]);
-        $output = trim(Artisan::output());
-
-        return back()->with('success', $output ?: 'Cast forum vote.');
+        return back()->with('success', $output ?: "Executed {$command}.");
     }
 
     public function destroyAnswerItem(Request $request, ?ForumAnswerDripItem $item = null): RedirectResponse
@@ -332,13 +323,5 @@ class ForumAutomationController extends Controller
         $deleted = ChatDripItem::whereIn('id', $ids)->delete();
 
         return back()->with('success', "Deleted {$deleted} queued chat message(s).");
-    }
-
-    public function runChatNow(): RedirectResponse
-    {
-        Artisan::call('chat:process-drip', ['--force' => true]);
-        $output = trim(Artisan::output());
-
-        return back()->with('success', $output ?: 'Global chat drip executed.');
     }
 }
