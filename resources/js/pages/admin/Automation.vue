@@ -17,31 +17,19 @@ interface DripItem {
     id: number;
     curriculum: string;
     body: string;
-    answers: Array<{
-        body: string;
-        replies?: Array<{ body: string } | string>;
-        posted_at?: string;
-    }>;
-    status: 'pending' | 'posted' | 'completed';
-    forum_post_id: number | null;
-    posted_at: string | null;
+    answers: Array<string | { body: string }>;
     subject?: { id: number; name: string } | null;
-    node?: { id: number; name: string } | null;
 }
 
 interface ChatDripItem {
     id: number;
     content: string;
-    status: 'pending' | 'posted';
-    publish_at: string | null;
-    posted_at: string | null;
 }
 
 interface AnswerDripItem {
     id: number;
     forum_post_id: number;
     body: string;
-    publish_at: string;
     forum_post?: { id: number; slug: string; body: string } | null;
 }
 
@@ -394,18 +382,6 @@ function runChatNow() {
         },
     );
 }
-
-function statusBadgeClass(status: DripItem['status']) {
-    if (status === 'completed') {
-        return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
-    }
-
-    if (status === 'posted') {
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
-    }
-
-    return 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
-}
 </script>
 
 <template>
@@ -670,7 +646,6 @@ function statusBadgeClass(status: DripItem['status']) {
                             <th class="px-4 py-3">Question</th>
                             <th class="px-4 py-3">Curriculum</th>
                             <th class="px-4 py-3">Answers</th>
-                            <th class="px-4 py-3">Status</th>
                             <th class="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
@@ -679,7 +654,7 @@ function statusBadgeClass(status: DripItem['status']) {
                     >
                         <tr v-if="!dripItems.length">
                             <td
-                                colspan="6"
+                                colspan="5"
                                 class="px-4 py-8 text-center text-slate-500 dark:text-gray-400"
                             >
                                 No queued questions yet. Click "+ Bulk Add
@@ -703,10 +678,7 @@ function statusBadgeClass(status: DripItem['status']) {
                                     v-if="item.subject"
                                     class="text-xs text-slate-500 dark:text-gray-400"
                                 >
-                                    {{ item.subject.name
-                                    }}<span v-if="item.node">
-                                        · {{ item.node.name }}</span
-                                    >
+                                    {{ item.subject.name }}
                                 </p>
                             </td>
                             <td class="px-4 py-3 uppercase">
@@ -714,14 +686,6 @@ function statusBadgeClass(status: DripItem['status']) {
                             </td>
                             <td class="px-4 py-3">
                                 {{ item.answers?.length ?? 0 }}
-                            </td>
-                            <td class="px-4 py-3">
-                                <span
-                                    class="rounded-full px-2.5 py-0.5 text-xs font-medium capitalize"
-                                    :class="statusBadgeClass(item.status)"
-                                >
-                                    {{ item.status }}
-                                </span>
                             </td>
                             <td class="px-4 py-3 text-right">
                                 <button
@@ -780,7 +744,6 @@ function statusBadgeClass(status: DripItem['status']) {
                             </th>
                             <th class="px-4 py-3">Answer</th>
                             <th class="px-4 py-3">Post</th>
-                            <th class="px-4 py-3">Scheduled</th>
                             <th class="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
@@ -789,7 +752,7 @@ function statusBadgeClass(status: DripItem['status']) {
                     >
                         <tr v-if="!answerItems.length">
                             <td
-                                colspan="5"
+                                colspan="4"
                                 class="px-4 py-8 text-center text-slate-500 dark:text-gray-400"
                             >
                                 No queued answers yet. They appear here
@@ -818,11 +781,6 @@ function statusBadgeClass(status: DripItem['status']) {
                                     }}...</span
                                 >
                                 <span v-else>#{{ item.forum_post_id }}</span>
-                            </td>
-                            <td
-                                class="px-4 py-3 text-xs text-slate-500 dark:text-gray-400"
-                            >
-                                {{ new Date(item.publish_at).toLocaleString() }}
                             </td>
                             <td class="px-4 py-3 text-right">
                                 <button
@@ -880,7 +838,6 @@ function statusBadgeClass(status: DripItem['status']) {
                                 />
                             </th>
                             <th class="px-4 py-3">Message</th>
-                            <th class="px-4 py-3">Status</th>
                             <th class="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
@@ -889,7 +846,7 @@ function statusBadgeClass(status: DripItem['status']) {
                     >
                         <tr v-if="!chatItems.length">
                             <td
-                                colspan="4"
+                                colspan="3"
                                 class="px-4 py-8 text-center text-slate-500 dark:text-gray-400"
                             >
                                 No queued chat messages yet. Click "+ Bulk Chat
@@ -906,18 +863,6 @@ function statusBadgeClass(status: DripItem['status']) {
                                 />
                             </td>
                             <td class="px-4 py-3">{{ item.content }}</td>
-                            <td class="px-4 py-3">
-                                <span
-                                    class="rounded-full px-2.5 py-0.5 text-xs font-medium capitalize"
-                                    :class="
-                                        item.status === 'posted'
-                                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
-                                            : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
-                                    "
-                                >
-                                    {{ item.status }}
-                                </span>
-                            </td>
                             <td class="px-4 py-3 text-right">
                                 <button
                                     type="button"

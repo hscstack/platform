@@ -112,11 +112,11 @@ class ForumAutomationController extends Controller
             return back()->withErrors(['users_json' => 'Please provide a valid non-empty JSON array of users.']);
         }
 
-        // Store uploaded avatars on public disk
+        // Store uploaded avatars on the default filesystem disk (local / s3)
         $avatarPaths = [];
         if ($request->hasFile('avatars')) {
             foreach ($request->file('avatars') as $file) {
-                $avatarPaths[] = $file->store('avatars', 'public');
+                $avatarPaths[] = $file->store('users/profile-images');
             }
         }
 
