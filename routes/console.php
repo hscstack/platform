@@ -27,28 +27,36 @@ Schedule::command('seo:sitemap')
     ->dailyAt('01:00')
     ->withoutOverlapping();
 
-// 4. Post queued forum questions every 2 hours (9 AM – 11 PM GMT+6)
+// 4. Forum questions (~2.5h avg: 09:13, 12:13, 14:13, 17:13, 19:13, 22:13 GMT+6)
 Schedule::command('forum:post-questions')
     ->timezone('Asia/Dhaka')
-    ->everyTwoHours()
-    ->between('09:00', '23:00')
+    ->cron('13 9,12,14,17,19,22 * * *')
     ->withoutOverlapping();
 
-// 5. Post 1 random queued forum answer every hour (9 AM – 11 PM GMT+6)
+// 5. Forum answers (45 min gaps, 9 AM – 11 PM GMT+6: 09:00, 09:45, 10:30, 11:15, 12:00, ...)
 Schedule::command('forum:post-answers')
     ->timezone('Asia/Dhaka')
-    ->hourly()
-    ->between('09:00', '23:00')
+    ->cron('0,45 9,12,15,18,21 * * *')
     ->withoutOverlapping();
 
-// 6. Cast 1 random vote (mostly upvote) on an approved forum post every 45 minutes (9 AM – 11 PM GMT+6)
+Schedule::command('forum:post-answers')
+    ->timezone('Asia/Dhaka')
+    ->cron('30 10,13,16,19,22 * * *')
+    ->withoutOverlapping();
+
+Schedule::command('forum:post-answers')
+    ->timezone('Asia/Dhaka')
+    ->cron('15 11,14,17,20 * * *')
+    ->withoutOverlapping();
+
+// 6. Random votes (every 20 min at :07, :27, :47, 9 AM – 11 PM GMT+6)
 Schedule::command('forum:post-votes')
     ->timezone('Asia/Dhaka')
-    ->cron('*/45 * * * *')
+    ->cron('7,27,47 * * * *')
     ->between('09:00', '23:00')
     ->withoutOverlapping();
 
-// 7. Process queued global chat drip messages every 5 minutes (9 AM – 11 PM GMT+6)
+// 7. Global chat (every 5 min, 9 AM – 11 PM GMT+6)
 Schedule::command('chat:process-drip')
     ->timezone('Asia/Dhaka')
     ->everyFiveMinutes()
