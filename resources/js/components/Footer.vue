@@ -196,7 +196,7 @@ import AppLogo from './AppLogo.vue';
                 <p
                     class="text-center text-xs font-medium text-slate-400 sm:text-left dark:text-gray-500"
                 >
-                    &copy; 2026 HSCStack.
+                    &copy; 2026-2027 HSCStack.
                 </p>
 
                 <div
